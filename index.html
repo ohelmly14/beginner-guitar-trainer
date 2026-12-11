@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beginner Guitar Trainer</title>
+<style>
+:root{
+  --bg:#faf3e8; --card:#fffaf2; --ink:#3b2a1d; --muted:#7d6652; --wood:#6b4426; --wood-d:#4a2d17;
+  --amber:#d9822b; --amber-d:#b8661a; --rust:#c4561d; --green:#5c8a4d; --red:#b5442f; --line:#e6d6bf; --cream:#f5e6cc;
+  --shadow:0 2px 8px rgba(74,45,23,.10);
+  --font:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45;
+  background-image:radial-gradient(circle at 10% 0%,#fdebd0 0,transparent 40%),radial-gradient(circle at 100% 100%,#f6dfba 0,transparent 35%);background-attachment:fixed}
+header.top{background:linear-gradient(135deg,var(--wood-d),var(--wood));color:#fdf0dc;padding:14px 18px 10px}
+header.top h1{margin:0;font-family:var(--serif);font-size:1.45rem;letter-spacing:.2px}
+header.top p{margin:2px 0 0;font-size:.85rem;opacity:.8}
+.statsbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 18px;background:#fff6e6;border-bottom:1px solid var(--line);box-shadow:var(--shadow);font-size:.88rem}
+.stat{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.xpbar{width:70px;height:7px;background:var(--line);border-radius:5px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--rust));transition:width .4s}
+.met{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.met input[type=range]{width:110px}
+.dots{display:inline-flex;gap:5px}
+.dots span{width:11px;height:11px;border-radius:50%;background:var(--line);transition:background .06s,transform .06s}
+.dots span.on{background:var(--amber);transform:scale(1.25)}
+.dots span.on.accent{background:var(--rust)}
+nav.tabs{display:flex;gap:4px;padding:10px 14px 0;overflow-x:auto;border-bottom:2px solid var(--line);background:var(--bg)}
+nav.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
+nav.tabs button:hover{background:var(--cream)}
+nav.tabs button[aria-selected=true]{color:var(--wood-d);border-bottom-color:var(--amber);background:var(--card)}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+.panel{display:none}.panel.active{display:block}
+h2{font-family:var(--serif);margin:6px 0 4px;font-size:1.35rem;color:var(--wood-d)}
+#curated-resources{scroll-margin-top:80px}
+h3{margin:0 0 6px;font-size:1.05rem;color:var(--wood-d)}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:12px}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.libgrid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.statgrid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+button,select{font:inherit}
+.btn{background:var(--amber);color:#fff;border:0;border-radius:9px;padding:8px 13px;font-weight:600;cursor:pointer;box-shadow:0 1px 0 var(--amber-d)}
+.btn:hover{background:var(--amber-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--wood-d);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--cream)}
+.btn.sm{padding:5px 9px;font-size:.82rem;border-radius:7px}
+.btn.wood{background:var(--wood);box-shadow:0 1px 0 var(--wood-d)}.btn.wood:hover{background:var(--wood-d)}
+.btn.danger{background:var(--red);box-shadow:none}
+.btn.on{background:var(--rust)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0b469;outline-offset:2px}
+select,.field{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;color:var(--ink)}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:.85rem}
+.pill:hover{background:var(--cream)}
+.pill[aria-pressed=true]{background:var(--wood);color:#fff;border-color:var(--wood)}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700;background:var(--cream);color:var(--wood)}
+.badge.new{background:#e5eefb;color:#305c9a}.badge.learn{background:#fdebc8;color:#8a5a0b}.badge.master{background:#dcefd5;color:#3d6b2f}.badge.ph{background:#f7dcd5;color:#8f3320}
+.bar{height:9px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8bb26a,var(--green));border-radius:6px;transition:width .4s}
+.chord-svg{width:100%;max-width:210px;height:auto;display:block;margin:0 auto;user-select:none;-webkit-user-select:none}
+.chord-svg .hit{fill:transparent;cursor:pointer}
+.chord-svg .hit:hover{fill:rgba(217,130,43,.18)}
+.chord-svg .str-line{stroke:#7a5a3a;transition:stroke .1s}
+.chord-svg .str-line.pluck{stroke:var(--amber);stroke-width:3.2}
+.diagram{text-align:center}
+.diagram .btnrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.big-chord{font-family:var(--serif);font-size:3.2rem;font-weight:700;line-height:1;color:var(--wood-d)}
+.hidden{display:none!important}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rate button{border:0;border-radius:10px;padding:10px 4px;font-weight:700;color:#fff;cursor:pointer;line-height:1.2}
+.rate button small{display:block;font-weight:500;opacity:.9;font-size:.74rem}
+.r-again{background:var(--red)}.r-hard{background:#c98a2b}.r-good{background:var(--green)}.r-easy{background:#3f7fa6}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.tile.sel{border-color:var(--amber);box-shadow:0 0 0 2px #f6d6a8}
+.tile .nm{font-weight:700;font-size:1.05rem;font-family:var(--serif)}
+.tile .meta{font-size:.76rem;color:var(--muted);min-height:1.2em;margin:2px 0 4px}
+.timer{font-family:var(--serif);font-size:4.2rem;font-weight:700;line-height:1;color:var(--wood-d);font-variant-numeric:tabular-nums}
+.tapbtn{width:100%;min-height:130px;font-size:1.6rem;border-radius:18px;border:0;background:linear-gradient(180deg,#e59a45,var(--rust));color:#fff;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #8f3f12;transition:transform .05s}
+.tapbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f3f12}
+.tapbtn:disabled{background:#cdbba3;box-shadow:0 5px 0 #a99677;cursor:not-allowed}
+.count{font-size:2.6rem;font-weight:800;color:var(--rust);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:2px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 6px;font-weight:700;font-family:var(--serif)}
+.chip.active{border-color:var(--rust);background:#fff0df;transform:translateY(-2px)}
+.chip .idx{font-size:.7rem;color:var(--muted);margin-right:4px;font-family:var(--font)}
+.chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:2px 4px;border-radius:5px;font-size:.85rem}
+.chip button:hover{background:var(--cream);color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:420px}
+.slots div{text-align:center;border:1px solid var(--line);border-radius:8px;padding:5px 0;background:#fff;font-weight:700;font-size:.85rem;color:var(--muted)}
+.slots div small{display:block;font-weight:500;font-size:.7rem;color:var(--muted)}
+.slots div.on{background:var(--amber);color:#fff;border-color:var(--amber)}
+.slots div.on small{color:#fff}
+.slots div.act{color:var(--wood-d);background:var(--cream)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+.big-num{font-size:1.9rem;font-weight:800;color:var(--wood-d);line-height:1.1}
+.lab{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stage{margin-bottom:12px}
+.stage h3 span{font-weight:500;color:var(--muted);font-size:.85rem}
+.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.step input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:none}
+.step.done .st{text-decoration:line-through;color:var(--muted)}
+.st{font-weight:700}
+.note{font-size:.85rem;color:var(--muted);background:#fbf0dc;border-left:3px solid var(--amber);padding:5px 9px;border-radius:0 8px 8px 0;margin-top:5px}
+.rcard h3{margin-bottom:2px}
+.rcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.banner{background:#fff3d6;border:1px dashed var(--amber);border-radius:10px;padding:8px 12px;font-size:.88rem;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--wood-d);color:#fff;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s;z-index:50;font-weight:600;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
+@media (max-width:600px){.timer{font-size:3.4rem}.met{margin-left:0}.big-chord{font-size:2.6rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🎸 Beginner Guitar Trainer</h1>
+  <p>Open chords, clean changes, and real songs — a few focused minutes a day.</p>
+</header>
+
+<div class="statsbar" role="status" aria-label="Your stats">
+  <div class="stat" title="Consecutive days you practised">🔥 <b id="sb-streak">0</b> day streak</div>
+  <div class="stat" title="Level and experience points">⭐ Lv <b id="sb-level">1</b> · <b id="sb-xp">0</b> XP <span class="xpbar"><i id="sb-xpfill"></i></span></div>
+  <div class="met" aria-label="Metronome quick controls">
+    <button class="btn sm" id="met-toggle" data-action="met-toggle" aria-pressed="false">▶ Metronome</button>
+    <button class="btn ghost sm" data-action="met-bpm" data-d="-5" aria-label="Slower">−</button>
+    <b><span id="met-bpm">80</span></b><span class="lab">BPM</span>
+    <button class="btn ghost sm" data-action="met-bpm" data-d="5" aria-label="Faster">+</button>
+    <input type="range" id="met-range" min="40" max="180" value="80" aria-label="Metronome BPM">
+    <span class="dots" id="met-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+  </div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-trainer" data-tab="trainer" aria-selected="true">Chord Trainer</button>
+  <button role="tab" id="tab-drill" data-tab="drill" aria-selected="false">1-Minute Changes</button>
+  <button role="tab" id="tab-jam" data-tab="jam" aria-selected="false">Progression Jammer</button>
+  <button role="tab" id="tab-progress" data-tab="progress" aria-selected="false">Progress</button>
+  <button role="tab" id="tab-resources" data-tab="resources" aria-selected="false">Resources &amp; Lesson Path</button>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-trainer" role="tabpanel" aria-labelledby="tab-trainer"></section>
+  <section class="panel" id="panel-drill" role="tabpanel" aria-labelledby="tab-drill"></section>
+  <section class="panel" id="panel-jam" role="tabpanel" aria-labelledby="tab-jam"></section>
+  <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress"></section>
+  <section class="panel" id="panel-resources" role="tabpanel" aria-labelledby="tab-resources"></section>
+</main>
+<footer>Chord diagrams read left → right as low E, A, D, G, B, high e. Tap any string on a diagram to hear it. Your progress is saved in this browser.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ==========================================================================
+   Beginner Guitar Trainer — single file, no external dependencies.
+   Sections: DATA · STORE · SYNTH · METRONOME · DIAGRAMS · TRAINER · DRILL ·
+             JAMMER · PROGRESS · RESOURCES/LESSON PATH · APP WIRING
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- DATA --- */
+const OPEN_FREQS = [82.41, 110.00, 146.83, 196.00, 246.94, 329.63]; // E2 A2 D3 G3 B3 E4
+const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
+const CHORD_ORDER = ['D', 'A', 'E', 'Em', 'Am', 'Dm', 'C', 'G'];
+// frets/fingers listed string 6 -> 1 (low E, A, D, G, B, high e); -1 = muted, 0 = open
+const CHORDS = {
+  D:  { name: 'D',  full: 'D major', frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], tip: 'Strum only the bottom four strings (D, G, B, e). The fingers make a little triangle.' },
+  A:  { name: 'A',  full: 'A major', frets: [-1, 0, 2, 2, 2, 0],  fingers: [0, 0, 1, 2, 3, 0],  tip: 'Three fingers side by side on fret 2. Skip the low E string.' },
+  E:  { name: 'E',  full: 'E major', frets: [0, 2, 2, 1, 0, 0],   fingers: [0, 2, 3, 1, 0, 0],  tip: 'Strum all six strings. It is the Am shape moved one string toward the floor.' },
+  Em: { name: 'Em', full: 'E minor', frets: [0, 2, 2, 0, 0, 0],   fingers: [0, 2, 3, 0, 0, 0],  tip: 'The friendliest chord: two fingers, all six strings ring.' },
+  Am: { name: 'Am', full: 'A minor', frets: [-1, 0, 2, 2, 1, 0],  fingers: [0, 0, 2, 3, 1, 0],  tip: 'Skip the low E and strum from the open A string.' },
+  Dm: { name: 'Dm', full: 'D minor', frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1],  tip: 'Like D, but the first finger drops to fret 1 on the high e string. Strum the bottom four.' },
+  C:  { name: 'C',  full: 'C major', frets: [-1, 3, 2, 0, 1, 0],  fingers: [0, 3, 2, 0, 1, 0],  tip: 'Strum from the A string. Ring finger on fret 3 of the A string, index on the B string.' },
+  G:  { name: 'G',  full: 'G major', frets: [3, 2, 0, 0, 0, 3],   fingers: [2, 1, 0, 0, 0, 3],  tip: 'Strum all six strings. Spread your fingers wide: low E, A, and high e.' }
+};
+const DRILL_PRESETS = [['D', 'A'], ['E', 'Am'], ['G', 'C'], ['Em', 'C'], ['D', 'G']];
+const PROG_PRESETS = [
+  { id: 'I-IV-V',    label: 'I–IV–V in G', desc: 'G – C – D',               chords: ['G', 'C', 'D'] },
+  { id: 'I-IV-V-A',  label: 'I–IV–V in A', desc: 'A – D – E',               chords: ['A', 'D', 'E'] },
+  { id: 'I-IV-V-D',  label: 'I–IV–V in D', desc: 'D – G – A',               chords: ['D', 'G', 'A'] },
+  { id: 'I-V-vi-IV', label: 'I–V–vi–IV', desc: 'G – D – Em – C',            chords: ['G', 'D', 'Em', 'C'] },
+  { id: 'ii-V-I',    label: 'ii–V–I in C', desc: 'Dm – G – C',              chords: ['Dm', 'G', 'C'] },
+  { id: 'ii-V-I-G',  label: 'ii–V–I in G', desc: 'Am – D – G',              chords: ['Am', 'D', 'G'] },
+  { id: 'I-vi-IV-V', label: 'I–vi–IV–V', desc: 'G – Em – C – D',            chords: ['G', 'Em', 'C', 'D'] },
+  { id: '12-bar',    label: '12-Bar Blues', desc: 'A A A A · D D A A · E D A E', chords: ['A', 'A', 'A', 'A', 'D', 'D', 'A', 'A', 'E', 'D', 'A', 'E'] }
+];
+// 8 eighth-note slots per 4/4 bar: counts "1 & 2 & 3 & 4 &". D/U = down/up strum, 'b'/'b2'/1/2/3 = arpeggio picks
+const PATTERNS = {
+  quarter: { label: 'Quarter Down',            show: 'D · D · D · D ·',      slots: ['D', null, 'D', null, 'D', null, 'D', null] },
+  folk:    { label: 'Folk / Island (D D U U D U)', show: 'D · D U · U D U',  slots: ['D', null, 'D', 'U', null, 'U', 'D', 'U'] },
+  eighth:  { label: 'Eighth D-U-D-U',          show: 'D U D U D U D U',      slots: ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'] },
+  arp:     { label: 'Arpeggio',                show: 'b 1 2 3 b 3 2 1',      slots: ['b', 1, 2, 3, 'b2', 3, 2, 1] }
+};
+const COUNTS = ['1', '&', '2', '&', '3', '&', '4', '&'];
+
+/* ====================================================================== *
+ * Stitch point: Curated resources.                                       *
+ * Replace the array contents only. Rendering code reads these fields:    *
+ *   id (unique string)            title        category (any string)     *
+ *   type  video|article|app|book|course|tool|song|other                  *
+ *   url   (https://… ; "" = no link yet)       summary  pedagogyNote     *
+ *   stage (1-5, matches LESSON_PATH_DATA stage numbers)                  *
+ *   difficulty beginner|intermediate  cost free|freemium|paid            *
+ *   source (author/site)  verified (bool)  placeholder (bool; true shows *
+ *   a "Placeholder" badge and hides the link button)                     *
+ * Categories and filter pills are generated from the data automatically. *
+ * ====================================================================== */
+// === BEGIN RESOURCES_DATA ===
+const RESOURCES_DATA = [
+  // ---------- Lesson Paths ----------
+  { id: 'lp-justin-grade1', title: 'JustinGuitar Beginner Course, Grade 1', category: 'Lesson Paths', type: 'course', url: 'https://www.justinguitar.com/classes/beginner-guitar-course-grade-one', summary: 'The module-by-module outline of Grade 1 (modules 0–7): chord order D → A → E → Em → Am → Dm → C → G, strumming patterns, and songs, each module with a practice routine.', pedagogyNote: 'The recommended backbone for this app. The 4-stage lesson path above follows Justin\'s sequence, and each new chord is taught together with a song.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'lp-justin-beginner', title: 'JustinGuitar Beginner Guitar Course (start here)', category: 'Lesson Paths', type: 'course', url: 'https://www.justinguitar.com/beginner', summary: 'The entry page for Justin\'s full beginner course (Grades 1–3). Grade 2 later adds F, 7th chords, power chords, blues, and fingerpicking.', pedagogyNote: 'Start here if you want one free, fully sequenced course to follow alongside the app.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'lp-justin-free', title: 'JustinGuitar Learn for Free', category: 'Lesson Paths', type: 'course', url: 'https://www.justinguitar.com/learn-for-free', summary: 'Overview of JustinGuitar\'s free lessons, described on the site as its "100% free Beginner Guitar Course."', pedagogyNote: 'Useful for finding free lessons beyond Grade 1 once the open chords feel solid.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'lp-justin-playlist', title: 'JustinGuitar Grade 1 playlist (YouTube)', category: 'Lesson Paths', type: 'video', url: 'https://www.youtube.com/playlist?list=PLlwfspJqZ126JHOY5rTkKCSAp2Ua907-v', summary: 'All Grade 1 video lessons in order on YouTube.', pedagogyNote: 'Watch one lesson per practice session, then do the matching step in the lesson path and the drills in this app.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'lp-marty-playlist', title: 'Marty Music: Beginner Acoustic Guitar playlist', category: 'Lesson Paths', type: 'video', url: 'https://www.youtube.com/playlist?list=PLP3kvqg_Ut85O11T56_oBq-2qyfja8NWe', summary: 'Ten short, friendly lessons going Em/Asus2 → A → G → D → Am/E → C → F → Dm, then strum patterns and easy songs.', pedagogyNote: 'A lighter alternative to JustinGuitar for learners who prefer shorter videos. It starts with Em, which is a good choice if D feels hard at first.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'Marty Music (YouTube)', verified: true, placeholder: false },
+  { id: 'lp-marty-free', title: 'Marty Music free courses', category: 'Lesson Paths', type: 'course', url: 'https://www.martymusic.com/free-courses', summary: 'Free mini-courses on the Marty Music site, including a Blues Style course.', pedagogyNote: 'Good extra material for Stage 4, when you start the 12-bar blues.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Marty Music', verified: true, placeholder: false },
+  { id: 'lp-fender-play', title: 'Fender Play', category: 'Lesson Paths', type: 'course', url: 'https://www.fender.com/play', summary: 'Polished, bite-sized, song-based lessons split into levels. Level 1 covers holding and tuning the guitar plus first chords and riffs. Paid subscription with a free start or trial.', pedagogyNote: 'Optional paid upgrade for learners who stay motivated by playing popular songs.', stage: 1, difficulty: 'beginner', cost: 'paid', source: 'Fender', verified: true, placeholder: false },
+  { id: 'lp-guitar-tricks', title: 'Guitar Tricks: Core Learning System', category: 'Lesson Paths', type: 'course', url: 'https://www.guitartricks.com/core-learning-system', summary: 'Sequential paid curriculum. Fundamentals 1 covers holding, tuning, first chords, and easy songs; Fundamentals 2 adds chords, riffs, fingerpicking, and strumming, followed by style courses.', pedagogyNote: 'Optional paid upgrade with a structured, lesson-by-lesson format.', stage: 1, difficulty: 'beginner', cost: 'paid', source: 'Guitar Tricks', verified: true, placeholder: false },
+  { id: 'lp-truefire', title: 'TrueFire Beginner Guitar Method', category: 'Lesson Paths', type: 'course', url: 'https://truefire.com/learn/beginner-guitar-method', summary: 'Song-driven lesson sets, each with a written study guide and an assignment. Starts with E, A, and D and songs like "Wild Thing," then adds G, C, Am, and the 7th chords. Estimated 8–12 weeks. One-time purchase.', pedagogyNote: 'Optional paid upgrade if you like written study guides and assignments.', stage: 1, difficulty: 'beginner', cost: 'paid', source: 'TrueFire', verified: true, placeholder: false },
+
+  // ---------- Setup & Tuning ----------
+  { id: 'st-tuning', title: 'How to Tune Your Guitar For Beginners (JustinGuitar)', category: 'Setup & Tuning', type: 'video', url: 'https://www.youtube.com/watch?v=X2EmpWr9vUc', summary: 'Tuning the six strings to E A D G B e. Do this before anything else.', pedagogyNote: 'Tune before every session. Tap the strings on the chord diagrams in this app to hear the open-string pitches.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'st-marty-lesson1', title: 'Beginner Acoustic Lesson 1 (Marty Music)', category: 'Setup & Tuning', type: 'video', url: 'https://www.youtube.com/watch?v=HNSaXAe8tyg', summary: 'Marty’s first acoustic lesson, which starts with the easy Em and Asus2 chords.', pedagogyNote: 'A friendly first lesson. If D feels awkward, learn Em first (two fingers) and come back to D.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'Marty Music (YouTube)', verified: true, placeholder: false },
+
+  // ---------- Open Chords ----------
+  { id: 'oc-d', title: 'How to Play the D Chord on Guitar (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=QkrIZBLZEXw', summary: 'The first chord in Grade 1. Fingers make a small triangle; strum only the top four strings.', pedagogyNote: 'Do the Chord Perfect check: pluck each string and make sure it rings. Compare with the D diagram in the Chord Trainer.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-a', title: 'How to Play the A Chord (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=1X2rW5ATdLQ', summary: 'Three fingers side by side on the 2nd fret. Strum five strings, skipping the low E.', pedagogyNote: 'Learn A right after D so you can start the D ↔ A anchor-finger change.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-e-page', title: 'How To Play The E Chord (JustinGuitar lesson page)', category: 'Open Chords', type: 'article', url: 'https://www.justinguitar.com/guitar-lessons/how-to-play-the-e-chord-b1-201', summary: 'Explains why A, D, and E are taught together ("the change between all three chords is relatively easy") and includes the Chord Perfect exercise.', pedagogyNote: 'E completes the Stage 1 chord trio and opens up 3-chord songs in A.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'oc-e-video', title: 'How to Play the E Chord (JustinGuitar video)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=9NSoRXC9PJI', summary: 'Video walkthrough of the E major shape: strum all six strings.', pedagogyNote: 'E is the Am shape moved one string toward the floor, which helps later when you learn Am.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-em', title: 'How to Play the Em Chord (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=lqcd3jVysXY', summary: 'The easiest chord: E with finger 1 removed, two fingers, all six strings ring.', pedagogyNote: 'Em → E is the easiest chord change (one finger moves), so it is a great first pair to drill.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-am', title: 'How to Play the Am Chord (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=1Y2veGF9s44', summary: 'Like E, shifted one string up. Strum five strings from the open A string.', pedagogyNote: 'Between Am and C, two fingers stay and one travels, which makes Am → C a good anchor-finger pair.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-dm', title: 'The Dm Chord on Guitar is EASY! (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=8mFF8NYVdtI', summary: 'Like D, but the top note moves back one fret. Strum the bottom four strings.', pedagogyNote: 'Dm is the ii chord in C, so it leads straight into the ii–V–I progression Dm – G – C.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-c-video', title: 'How to Play the C Chord (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=f18EV2dr008', summary: 'Ring finger on fret 3 of the A string, middle on fret 2 of the D string, index on fret 1 of the B string. Strum from the A string.', pedagogyNote: 'C needs a bigger stretch than the earlier chords. Build the shape slowly and check each string.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-c-page', title: 'The C Chord (JustinGuitar lesson page)', category: 'Open Chords', type: 'article', url: 'https://www.justinguitar.com/guitar-lessons/the-c-chord-b1-501', summary: 'Written lesson for the C chord with practice guidance.', pedagogyNote: 'Pair with the video if you like reading the steps.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'oc-g', title: 'How to Play the G Chord... HACKED! (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=i0G69vCTv4s', summary: 'Justin’s beginner-friendly approach to the G chord, the last of the eight open chords.', pedagogyNote: 'G → D pivots on finger 3 on the 2nd string, 3rd fret. G → C has no shared finger, so put finger 3 down first.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-eight', title: '8 Open Chords That You Should Know! (JustinGuitar)', category: 'Open Chords', type: 'video', url: 'https://www.youtube.com/watch?v=lRJ_d3PqPIQ', summary: 'A recap of all eight essential open chords: D, A, E, Em, Am, Dm, C, G.', pedagogyNote: 'Watch it in Stage 4 as a recap, or any time you want a quick refresher of every shape.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'oc-stringkick', title: 'Open Chords on Guitar: The Complete Guide (StringKick)', category: 'Open Chords', type: 'article', url: 'https://www.stringkick.com/blog-lessons/open-guitar-chords/', summary: '24 open chords in learning order, grouped E, A, D → Em, Am, Dm → G, C, with practice songs.', pedagogyNote: 'A reference chart for later, once the first eight chords are comfortable.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'StringKick', verified: true, placeholder: false },
+  { id: 'oc-guitarwiz', title: 'Open Chords for Beginners: The 8 Chords You Need First (Guitar Wiz)', category: 'Open Chords', type: 'article', url: 'https://guitarwiz.app/articles/open-chords-for-beginners/', summary: 'Finger positions, common mistakes, and drills for the eight open chords. Tips: press with the fingertips, keep the thumb behind the neck, press only as hard as needed, and pluck each string to check it rings.', pedagogyNote: 'Good form checklist to run through during Chord Trainer reviews.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'Guitar Wiz', verified: true, placeholder: false },
+  { id: 'oc-gsc', title: 'Basic Guitar Chords: The 8 Open Chords Beginners Learn First (Guitar Social Club)', category: 'Open Chords', type: 'article', url: 'https://guitarsocialclub.com/en/basic-guitar-chords/', summary: 'Shape table for the eight open chords plus a list of chord pairs to drill, easiest first: Em → E, E → A, A → D, Am → C, G → D, G → C.', pedagogyNote: 'Use the pairs list to choose which two chords to set in the 1-Minute Changes drill.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'Guitar Social Club', verified: true, placeholder: false },
+  { id: 'oc-chart', title: 'Guitar Chords Chart (Kalymi Music)', category: 'Open Chords', type: 'article', url: 'https://brentrobitaille.com/guitar-chords-chart/', summary: 'Chord diagrams and a second opinion on the order to learn chords.', pedagogyNote: 'Handy printable reference to keep next to your guitar.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'Kalymi Music', verified: true, placeholder: false },
+
+  // ---------- Chord Changes ----------
+  { id: 'cc-anchor', title: 'How To Use Anchor Fingers (JustinGuitar lesson page)', category: 'Chord Changes', type: 'article', url: 'https://www.justinguitar.com/guitar-lessons/how-to-use-anchor-fingers-b1-109', summary: 'Step-by-step D ↔ A anchor drill. An anchor finger stays on the same fret or string while you change chords, which makes the change faster.', pedagogyNote: 'For D ↔ A, keep finger 1 anchored in the 2nd fret, lift fingers 2 and 3, then put them down to form A.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'cc-ade', title: 'A, D, and E: Easy Chord Changes Using Anchor Fingers (JustinGuitar)', category: 'Chord Changes', type: 'video', url: 'https://www.youtube.com/watch?v=McSfLPmXcLw', summary: 'Anchor-finger changes across the Stage 1 trio A, D, and E.', pedagogyNote: 'E → A keeps the hand in place while the shape rotates.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'cc-one-minute', title: 'One Minute Changes Exercise (JustinGuitar lesson page)', category: 'Chord Changes', type: 'article', url: 'https://www.justinguitar.com/guitar-lessons/one-minute-changes-exercise-b1-110', summary: 'Switch between two chords as many times as you can in 60 seconds and track the count. Justin’s goal is about 60 per minute; aim for about 30 per minute between D and A before moving on from Module 1.', pedagogyNote: 'This is exactly what the 1-Minute Changes tab does: pick the pair, start the timer, and tap for each clean change. Personal bests are saved.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar', verified: true, placeholder: false },
+  { id: 'cc-marty-mistake', title: 'The Beginner Mistake That’s Killing Your Chord Changes (Marty Music)', category: 'Chord Changes', type: 'video', url: 'https://www.youtube.com/watch?v=94bp9XLN5kw', summary: 'Chord order, using the fingertips, and the anchor-finger idea.', pedagogyNote: 'Watch if your changes feel slow or clumsy even after drilling.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'Marty Music (YouTube)', verified: true, placeholder: false },
+  { id: 'cc-stopping', title: 'Stopping Between Chord Changes? Here’s How To Fix It! (JustinGuitar)', category: 'Chord Changes', type: 'video', url: 'https://www.youtube.com/watch?v=d9YRzCF5A9M', summary: 'How to keep the rhythm going through chord changes instead of pausing.', pedagogyNote: 'Stage 3 goal: change chords without stopping the strum. Slow the Progression Jammer down and keep strumming even if a change is messy.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'cc-common', title: 'Practice Common Chord Changes - and Save Time! (JustinGuitar)', category: 'Chord Changes', type: 'video', url: 'https://www.youtube.com/watch?v=SNYMRZqopi8', summary: 'Practice routine for the chord changes beginners use most.', pedagogyNote: 'Stage 4 consolidation: rotate through the common pairs in the 1-Minute Changes drill.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+
+  // ---------- Strumming & Rhythm ----------
+  { id: 'sr-upstrum', title: 'Easy Strumming Patterns With Up Strums (JustinGuitar)', category: 'Strumming & Rhythm', type: 'video', url: 'https://www.youtube.com/watch?v=IXL1bG_ao3c', summary: 'Adding up-strums and easy patterns that use them.', pedagogyNote: 'Keep the strumming arm moving down-up constantly; up-strums happen on the "&" counts. Try the Eighth D-U-D-U pattern in the Jammer.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'sr-metronome', title: 'HOW and WHY to Use a Metronome (JustinGuitar)', category: 'Strumming & Rhythm', type: 'video', url: 'https://www.youtube.com/watch?v=sNa44EmrsDc', summary: 'How to practice with a metronome to keep steady time.', pedagogyNote: 'Use the metronome in the top bar of this app at 60 BPM and strum quarter-note down-strums on each click.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'sr-pattern', title: 'The Most Common Strumming Pattern of All Time! (JustinGuitar)', category: 'Strumming & Rhythm', type: 'video', url: 'https://www.youtube.com/watch?v=6LmQCdt_ZhQ', summary: 'The most common strumming pattern, D · D U · U D U.', pedagogyNote: 'This is the "Folk / Island" pattern in the Progression Jammer; the slot display shows each down and up strum with its count.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+
+  // ---------- Chord Progressions ----------
+  { id: 'cp-145-mg', title: 'The I-IV-V Chord Progression Explained for Guitar (Musiciangoods)', category: 'Chord Progressions', type: 'article', url: 'https://musiciangoods.com/en-gb/blogs/guitar/i-iv-v-chord-progression-guitar', summary: 'The three-chord progression: the home chord (I), the chord that moves away (IV), and the chord that pulls back (V). Beginner keys: G – C – D, A – D – E, D – G – A.', pedagogyNote: 'Loop I – IV – V – I with one chord per bar and simple down-strums until the changes are clean, then try another key.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'Musiciangoods', verified: true, placeholder: false },
+  { id: 'cp-145-fa', title: 'Three Chord Progression: I IV V (FAChords)', category: 'Chord Progressions', type: 'article', url: 'https://www.fachords.com/chord-progression/three-chord-progression/', summary: 'Reference for the I–IV–V progression and songs that use it.', pedagogyNote: 'A second explanation if Roman numerals are new to you.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'FAChords', verified: true, placeholder: false },
+  { id: 'cp-145-ag', title: 'How to Unlock I IV V Chord Progressions (Acoustic Guitar)', category: 'Chord Progressions', type: 'video', url: 'https://www.youtube.com/watch?v=hc_VVJ5xlcU', summary: 'Video lesson on playing I–IV–V progressions on guitar.', pedagogyNote: 'Watch, then play along with the I–IV–V presets in the Progression Jammer.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'Acoustic Guitar (YouTube)', verified: true, placeholder: false },
+  { id: 'cp-1564-jamwise', title: '4 Chord Songs: I-V-vi-IV in Every Key + Song List (Jamwise)', category: 'Chord Progressions', type: 'article', url: 'https://www.jamwise.org/p/4-chord-songs/', summary: 'The pop progression in every key plus a list of songs. In G it is G – D – Em – C, all beginner open chords.', pedagogyNote: 'G is the easiest key on guitar for this progression. Start at 60 BPM with quarter-note down-strums.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'Jamwise', verified: true, placeholder: false },
+  { id: 'cp-1564-gw', title: 'The I-V-vi-IV Progression (Guitar Wiz)', category: 'Chord Progressions', type: 'article', url: 'https://guitarwiz.app/articles/i-v-vi-iv-progression/', summary: 'Explains the most common loop in modern pop and its rotations, such as vi–IV–I–V (Em – C – G – D) and I–vi–IV–V (G – Em – C – D).', pedagogyNote: 'Once G – D – Em – C is smooth, try the rotations with the Jammer’s custom builder.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'Guitar Wiz', verified: true, placeholder: false },
+  { id: 'cp-1564-chordly', title: 'I-V-vi-IV Chord Progression Guitar Guide for Pop Songs (Chordly)', category: 'Chord Progressions', type: 'article', url: 'https://chordly.com/blog/play-i-v-vi-iv-chord-progression', summary: 'Guide to playing the I–V–vi–IV progression and pop songs that use it.', pedagogyNote: 'Use the song list to find a favorite to learn once the loop feels easy.', stage: 3, difficulty: 'beginner', cost: 'free', source: 'Chordly', verified: true, placeholder: false },
+  { id: 'cp-251-gw', title: 'The Major ii–V–I Progression on Guitar (Guitar Wiz)', category: 'Chord Progressions', type: 'article', url: 'https://guitarwiz.app/articles/major-ii-v-i-progression-guitar/', summary: 'Open-chord Dm – G7 – C, a key table, and more advanced voicings. In G, ii–V–I is Am – D – G.', pedagogyNote: 'Start with plain chords: the Jammer’s ii–V–I preset is Dm – G – C. Keep finger 1 on the 1st fret moving from Dm toward G.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Guitar Wiz', verified: true, placeholder: false },
+  { id: 'cp-251-ag', title: 'All About the Essential ii–V Chord Progression (Acoustic Guitar, Jane Miller)', category: 'Chord Progressions', type: 'video', url: 'https://acousticguitar.com/the-essential-ii-v-chord-progression/', summary: 'Open-position ii–V and ii–V–I in G, D, and C, with common-finger tips.', pedagogyNote: 'Drill | Am | D | G | G | at a slow tempo, 4 beats per bar.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Acoustic Guitar', verified: true, placeholder: false },
+  { id: 'cp-macaron', title: '5 Guitar Chord Progressions for Beginners (Macaron)', category: 'Chord Progressions', type: 'article', url: 'https://macaron.im/blog/guitar-chord-progressions-beginner-patterns', summary: 'Five open-chord loops in G, including Am – D – G.', pedagogyNote: 'A short menu of loops to build in the Jammer once you know the eight chords.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Macaron', verified: true, placeholder: false },
+
+  // ---------- Songs & Blues ----------
+  { id: 'sb-2chord', title: 'Super EASY 2 Chord Songs (JustinGuitar)', category: 'Songs & Blues', type: 'video', url: 'https://www.youtube.com/watch?v=E5do76H_mi0', summary: 'First songs that use just two chords.', pedagogyNote: 'Play real songs as early as Stage 1; it keeps practice fun while changes are still slow.', stage: 1, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'sb-3chord-ade', title: 'Super EASY 3 Chord Songs using A, D, E (JustinGuitar)', category: 'Songs & Blues', type: 'video', url: 'https://www.youtube.com/watch?v=p5Ln39q8cj4', summary: 'Easy songs built on A, D, and E, the I–IV–V chords in A.', pedagogyNote: 'Pairs with the Stage 2 goal of looping A – D – E at 60 BPM.', stage: 2, difficulty: 'beginner', cost: 'free', source: 'JustinGuitar (YouTube)', verified: true, placeholder: false },
+  { id: 'sb-blues-sandy', title: '12 Bar Blues Guitar: Progression, Shuffle, Turnaround (Sandy Music Lab)', category: 'Songs & Blues', type: 'article', url: 'https://sandymusiclab.com/12-bar-blues-guitar/', summary: 'Charts in A and E, 7th-chord shapes, shuffle tab, and a 5-minute drill. Form: | I | I | I | I | IV | IV | I | I | V | IV | I | V |.', pedagogyNote: 'In A the chords are A7 – D7 – E7; plain A, D, E work for a first pass with the Jammer’s 12-Bar Blues preset.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Sandy Music Lab', verified: true, placeholder: false },
+  { id: 'sb-blues-tissimo', title: 'The 12-Bar Blues on Guitar: Chords, the Shuffle Rhythm and a First Solo (Tissimo)', category: 'Songs & Blues', type: 'article', url: 'https://tissimo.co/articles/the-12-bar-blues-on-guitar-chords-shuffle-and-first-solo', summary: 'The 12-bar form, the shuffle rhythm, and a first blues solo.', pedagogyNote: 'Add a swung shuffle feel once you can get through the form without losing count.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Tissimo', verified: true, placeholder: false },
+  { id: 'sb-blues-marty', title: '12 Bar Blues Lesson For Beginners (Marty Music)', category: 'Songs & Blues', type: 'video', url: 'https://www.youtube.com/watch?v=XFuXLSIYH7s', summary: 'Beginner-friendly video lesson on the 12-bar blues.', pedagogyNote: 'Count the bars out loud while you play along.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'Marty Music (YouTube)', verified: true, placeholder: false },
+  { id: 'sb-blues-e', title: '12 Bar Blues in E (First Steps for Beginners) (AP Guitar Academy)', category: 'Songs & Blues', type: 'video', url: 'https://www.youtube.com/watch?v=z-JDfgjg_kU', summary: 'The 12-bar blues in E, the classic guitar blues key, using E7, A7, and B7.', pedagogyNote: 'Try this after the blues in A. B7 uses four fingers, so take it slowly.', stage: 4, difficulty: 'beginner', cost: 'free', source: 'AP Guitar Academy (YouTube)', verified: true, placeholder: false }
+];
+// === END RESOURCES_DATA ===
+
+/* ====================================================================== *
+ * Stitch point: Lesson path. Array of stages; each stage has steps.      *
+ *  stage object: { stage (number), id, title, goal, steps: [ ... ] }     *
+ *  step object:  { id (unique, used for saved checkbox state), title,    *
+ *    summary, pedagogyNote, estMinutes, appTab ('trainer'|'drill'|      *
+ *    'jam'|'' to show an "Open in app" button), resourceIds: [ids from   *
+ *    RESOURCES_DATA], placeholder (bool) }                               *
+ * Also accepted: a flat array of step objects each with a `stage` number *
+ * (+ optional `stageTitle`); they are grouped into stages automatically. *
+ * Keep step ids stable so learners keep their progress.                  *
+ * ====================================================================== */
+// === BEGIN LESSON_PATH_DATA ===
+const LESSON_PATH_DATA = [
+  { stage: 1, id: 'stage-1', title: 'Setup and First Chords (D, A, E)', goal: 'Tune the guitar, hold it and the pick correctly, read chord diagrams, and play D, A and E cleanly with down-strums.', steps: [
+    { id: 's1-setup', title: 'Tune up and get set', summary: 'Tune to E A D G B e, sit with good posture, hold the pick loosely, and learn to read a chord diagram (left to right = low E to high e; X = don’t play, O = open).', pedagogyNote: 'Tune before every session. Tap the strings on any diagram in the Chord Trainer to hear the open-string pitches.', estMinutes: 15, appTab: 'trainer', resourceIds: ['st-tuning', 'st-marty-lesson1', 'lp-justin-grade1'], placeholder: false },
+    { id: 's1-d', title: 'Learn the D chord', summary: 'Fingers make a small triangle. Strum only the bottom four strings, then do the Chord Perfect check: pluck each string and make sure it rings.', pedagogyNote: 'D is the first chord in JustinGuitar Grade 1. If D feels too hard at first, start with Em (two fingers) and come back.', estMinutes: 15, appTab: 'trainer', resourceIds: ['oc-d', 'oc-guitarwiz'], placeholder: false },
+    { id: 's1-a', title: 'Learn the A chord with down-strums', summary: 'Three fingers side by side on fret 2. Skip the low E string. Strum steady quarter-note down-strums.', pedagogyNote: 'Strumming only the strings each chord uses (D uses 4, A uses 5) keeps the sound clean from day one.', estMinutes: 15, appTab: 'trainer', resourceIds: ['oc-a'], placeholder: false },
+    { id: 's1-anchor-da', title: 'Anchor-finger drill: D ↔ A', summary: 'Keep finger 1 anchored in the 2nd fret. Lift fingers 2 and 3, slide finger 1 back slightly within the fret, then put 2 and 3 down to form A.', pedagogyNote: 'An anchor finger stays put while you change chords, which makes the change faster. Use one whenever you can.', estMinutes: 10, appTab: 'drill', resourceIds: ['cc-anchor'], placeholder: false },
+    { id: 's1-e', title: 'Learn the E chord', summary: 'Strum all six strings. E completes the Stage 1 trio A, D and E.', pedagogyNote: 'A, D and E are taught together because the changes between all three are relatively easy.', estMinutes: 15, appTab: 'trainer', resourceIds: ['oc-e-page', 'oc-e-video'], placeholder: false },
+    { id: 's1-omc-da', title: 'One-Minute Changes: D ↔ A', summary: 'Switch between D and A as many times as you can in 60 seconds. Aim for about 30 clean changes per minute.', pedagogyNote: 'Do the One-Minute Changes drill every time you add a new chord. Justin’s long-term goal is about 60 per minute.', estMinutes: 10, appTab: 'drill', resourceIds: ['cc-one-minute'], placeholder: false },
+    { id: 's1-songs', title: 'Play your first 2-chord songs', summary: 'Use D, A and E in easy two-chord songs with all down-strums.', pedagogyNote: 'Playing real songs early keeps practice fun while your changes are still slow.', estMinutes: 15, appTab: '', resourceIds: ['sb-2chord'], placeholder: false },
+    { id: 's1-check', title: '✅ Move on when: D, A and E ring cleanly and D ↔ A reaches about 30 changes per minute', summary: 'Check yourself honestly, then tick this box and start Stage 2.', pedagogyNote: 'Move-on check for Stage 1.', estMinutes: 5, appTab: 'drill', resourceIds: [], placeholder: false }
+  ] },
+  { stage: 2, id: 'stage-2', title: 'Minor Chords, Changes and Timing (Em, Am, Dm)', goal: 'Add Em, Am and Dm; change chords without stopping the strum; keep steady time with up-strums and a metronome; loop I–IV–V in A.', steps: [
+    { id: 's2-ade-anchors', title: 'Anchor-finger changes across A, D and E', summary: 'Review A, D and E changes using anchor fingers. E → A: the hand stays put and the shape rotates.', pedagogyNote: 'Pairs worth drilling, easiest first: Em → E, E → A, A → D.', estMinutes: 10, appTab: 'drill', resourceIds: ['cc-ade', 'cc-marty-mistake'], placeholder: false },
+    { id: 's2-em-am', title: 'Learn Em and Am, and tap your foot on the beat', summary: 'Em uses two fingers and rings on all six strings. Am is like E shifted one string up; strum from the open A string.', pedagogyNote: 'Em → E moves only one finger, so it is the easiest change to drill. Foot tapping keeps you on the beat.', estMinutes: 20, appTab: 'trainer', resourceIds: ['oc-em', 'oc-am', 'oc-gsc'], placeholder: false },
+    { id: 's2-upstrum', title: 'Add up-strums', summary: 'Keep your arm moving down-up constantly. Up-strums land on the "&" counts: "1 & 2 & 3 & 4 &".', pedagogyNote: 'Even when a strum is skipped, the arm keeps moving so the rhythm stays steady.', estMinutes: 15, appTab: 'jam', resourceIds: ['sr-upstrum'], placeholder: false },
+    { id: 's2-dm', title: 'Learn Dm and use a metronome', summary: 'Dm is like D with the top note moved back one fret. Strum quarter notes to the metronome at 60 BPM and count beats out loud.', pedagogyNote: 'The metronome controls are in the top bar of this app.', estMinutes: 15, appTab: 'trainer', resourceIds: ['oc-dm', 'sr-metronome'], placeholder: false },
+    { id: 's2-pattern', title: 'Learn "THE Pattern"', summary: 'The most common strumming pattern: D · D U · U D U.', pedagogyNote: 'In the Progression Jammer this is the "Folk / Island" pattern; the slot display shows each strum with its count.', estMinutes: 15, appTab: 'jam', resourceIds: ['sr-pattern'], placeholder: false },
+    { id: 's2-omc', title: 'One-Minute Changes: Em ↔ E, E ↔ A, A ↔ D, Am ↔ Em', summary: 'Run a 60-second drill for each pair and try to beat your personal bests.', pedagogyNote: 'Track each pair separately; the app saves a personal best for every pair.', estMinutes: 15, appTab: 'drill', resourceIds: ['cc-one-minute', 'oc-gsc'], placeholder: false },
+    { id: 's2-145-a', title: 'Loop I–IV–V in A (A – D – E)', summary: 'One chord per bar, four beats each: I – IV – V – I. Then try easy 3-chord songs with A, D and E.', pedagogyNote: 'Pick the “I–IV–V in A” preset in the Progression Jammer, start at 60 BPM with quarter-note down-strums, and keep strumming through the changes.', estMinutes: 15, appTab: 'jam', resourceIds: ['cp-145-mg', 'sb-3chord-ade'], placeholder: false },
+    { id: 's2-check', title: '✅ Move on when: you can loop A – D – E at 60 BPM without pausing between chords', summary: 'Check yourself, then tick this box and start Stage 3.', pedagogyNote: 'Move-on check for Stage 2.', estMinutes: 5, appTab: 'jam', resourceIds: [], placeholder: false }
+  ] },
+  { stage: 3, id: 'stage-3', title: 'C and G, and the Pop and Folk Progressions', goal: 'Complete the eight open chords with C and G, and play the main open-chord progressions in time with no stops between changes.', steps: [
+    { id: 's3-c', title: 'Learn the C chord', summary: 'Ring finger on fret 3 of the A string, middle on fret 2 of the D string, index on fret 1 of the B string. Strum from the A string.', pedagogyNote: 'Am → C: two fingers stay, one travels. Use that anchor when changing from Am.', estMinutes: 20, appTab: 'trainer', resourceIds: ['oc-c-video', 'oc-c-page'], placeholder: false },
+    { id: 's3-g', title: 'Learn the G chord', summary: 'Justin’s "hacked" G. Spread your fingers and strum all six strings.', pedagogyNote: 'G → D pivots on finger 3 on the 2nd string, 3rd fret. G → C has no shared finger, so put finger 3 on the 5th string first.', estMinutes: 20, appTab: 'trainer', resourceIds: ['oc-g'], placeholder: false },
+    { id: 's3-no-stops', title: 'Fix stops between chord changes', summary: 'Keep the strumming going through every change, even if a change is a little messy. Build and level up strumming patterns.', pedagogyNote: 'A steady, slightly imperfect strum sounds better than a perfect chord that arrives late.', estMinutes: 15, appTab: 'jam', resourceIds: ['cc-stopping'], placeholder: false },
+    { id: 's3-omc', title: 'One-Minute Changes and the Chord Circle', summary: 'Drill Am ↔ C, G ↔ D, and G ↔ C. Then play the Chord Circle: Em → E → Am → A → C → D → G → Dm.', pedagogyNote: 'The Chord Circle touches all eight open chords in one loop.', estMinutes: 15, appTab: 'drill', resourceIds: ['oc-guitarwiz', 'cc-common'], placeholder: false },
+    { id: 's3-145-gd', title: 'Play I–IV–V in G (G – C – D) and in D (D – G – A)', summary: 'Use the I–IV–V preset (G – C – D) in the Jammer, then pick the “I–IV–V in D” preset. Metronome at 60–80 BPM.', pedagogyNote: 'Loop I – IV – V – I with one chord per bar until the changes are clean, then try the same pattern in the other key.', estMinutes: 20, appTab: 'jam', resourceIds: ['cp-145-mg', 'cp-145-ag', 'cp-145-fa'], placeholder: false },
+    { id: 's3-1564', title: 'Play I–V–vi–IV in G (G – D – Em – C)', summary: 'The most common loop in modern pop. Try its rotation vi–IV–I–V (Em – C – G – D) too.', pedagogyNote: 'Start at 60 BPM with quarter-note down-strums, one chord per bar, then switch to THE Pattern.', estMinutes: 20, appTab: 'jam', resourceIds: ['cp-1564-jamwise', 'cp-1564-gw', 'cp-1564-chordly'], placeholder: false },
+    { id: 's3-check', title: '✅ Move on when: you can play G – C – D and G – D – Em – C at about 70–80 BPM with a steady strum and clean changes', summary: 'Check yourself, then tick this box and start Stage 4.', pedagogyNote: 'Move-on check for Stage 3.', estMinutes: 5, appTab: 'jam', resourceIds: [], placeholder: false }
+  ] },
+  { stage: 4, id: 'stage-4', title: 'Consolidation, ii–V–I and the 12-Bar Blues', goal: 'Change between all eight chords reliably, understand progressions by number, and play ii–V–I and the 12-bar blues.', steps: [
+    { id: 's4-recap', title: 'Recap the 8 open chords', summary: 'Review D, A, E, Em, Am, Dm, C and G, and practice the common chord changes.', pedagogyNote: 'Use the Chord Trainer’s spaced-repetition reviews to find any shape that has gone rusty.', estMinutes: 15, appTab: 'trainer', resourceIds: ['oc-eight', 'cc-common'], placeholder: false },
+    { id: 's4-sevenths', title: 'Learn the dominant 7ths: A7, D7, E7 (and B7)', summary: 'Easy edits of A, D and E: E7 = 0 2 0 1 0 0, A7 = x 0 2 0 2 0, D7 = x x 0 2 1 2 (low E to high e). B7 uses four fingers.', pedagogyNote: 'Plain A, D and E also work for a first pass at the blues. Learn chords in a key and Roman numerals so progressions make sense by number.', estMinutes: 20, appTab: '', resourceIds: ['sb-blues-sandy'], placeholder: false },
+    { id: 's4-251', title: 'Play ii–V–I: Am – D – G and Dm – G – C', summary: '| Am | D | G | G |, then | Dm | G7 | C | C |, at a slow tempo, 4 beats per bar.', pedagogyNote: 'Use the “ii–V–I in C” (Dm – G – C) and “ii–V–I in G” (Am – D – G) presets in the Jammer. Keep finger 1 on the 1st fret when moving from Dm toward G.', estMinutes: 15, appTab: 'jam', resourceIds: ['cp-251-gw', 'cp-251-ag', 'cp-macaron'], placeholder: false },
+    { id: 's4-blues-a', title: 'Play the 12-bar blues in A', summary: 'Twelve bars: A A A A · D D A A · E D A E (A7, D7, E7). Count the bars out loud.', pedagogyNote: 'Use the 12-Bar Blues preset in the Progression Jammer. The last four bars are E, D, A, E.', estMinutes: 20, appTab: 'jam', resourceIds: ['sb-blues-sandy', 'sb-blues-marty', 'sb-blues-tissimo'], placeholder: false },
+    { id: 's4-blues-e', title: 'Play the 12-bar blues in E and add a shuffle', summary: 'E7 – A7 – B7; the last four bars are B7, A7, E7, B7. Add a swung shuffle (long-short eighths) once the form is steady.', pedagogyNote: 'The Jammer doesn’t include B7, so play this one along with the linked video, or use the 12-Bar Blues preset in A for a play-along.', estMinutes: 20, appTab: 'jam', resourceIds: ['sb-blues-e', 'lp-marty-free'], placeholder: false },
+    { id: 's4-omc', title: 'One-Minute Changes for your hardest pairs', summary: 'Pick the pairs that still feel slow and aim toward 60 changes per minute.', pedagogyNote: 'Review the Progress tab to see your personal bests for each pair.', estMinutes: 10, appTab: 'drill', resourceIds: ['cc-one-minute'], placeholder: false },
+    { id: 's4-check', title: '✅ Grade 1 complete when: you can play all eight chords, switch between common pairs in time, and play a full 12-bar blues chorus without losing the form', summary: 'Next up: JustinGuitar Grade 2 (F, 7th chords, blues and power chords).', pedagogyNote: 'Move-on check for Stage 4.', estMinutes: 5, appTab: '', resourceIds: ['lp-justin-free'], placeholder: false }
+  ] }
+];
+// === END LESSON_PATH_DATA ===
+
+/* --------------------------------------------------------------- STORE --- */
+const STORE_KEY = 'beginnerGuitarTrainer.v1';
+const defaultState = () => ({
+  xp: 0,
+  streak: { count: 0, longest: 0, last: null },
+  cards: {},                                   // chord -> SM-2 card
+  reviews: { total: 0 },
+  drills: { best: {}, history: [], total: 0 },
+  jam: { loops: 0, sessions: 0 },
+  lessons: { done: {}, xpAwarded: {} },
+  settings: { metBpm: 80, jamBpm: 80, pattern: 'folk', jamClick: true, drillPair: ['G', 'C'], prog: ['G', 'C', 'D'], progId: 'I-IV-V' }
+});
+let memoryStore = null;
+function loadState() {
+  const d = defaultState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return d;
+    const s = JSON.parse(raw);
+    const out = {};
+    for (const k of Object.keys(d)) {
+      out[k] = (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) ? Object.assign({}, d[k], s && s[k]) : (s && s[k] !== undefined ? s[k] : d[k]);
+    }
+    if (!Array.isArray(out.settings.prog) || !out.settings.prog.every(c => CHORDS[c])) out.settings.prog = d.settings.prog;
+    if (!Array.isArray(out.settings.drillPair) || !out.settings.drillPair.every(c => CHORDS[c])) out.settings.drillPair = d.settings.drillPair;
+    return out;
+  } catch (e) { return memoryStore || d; }
+}
+let state = loadState();
+function save() {
+  memoryStore = state;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in memory */ }
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+function dateStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function today() { return dateStr(new Date()); }
+function yesterday() { const d = new Date(); d.setDate(d.getDate() - 1); return dateStr(d); }
+function currentStreak() { const l = state.streak.last; return (l === today() || l === yesterday()) ? state.streak.count : 0; }
+function touchActivity() {
+  const st = state.streak, t = today();
+  if (st.last === t) return;
+  st.count = (st.last === yesterday()) ? st.count + 1 : 1;
+  st.longest = Math.max(st.longest, st.count);
+  st.last = t;
+  toast('🔥 ' + st.count + '-day streak!');
+}
+function levelInfo(xp) {
+  let level = 1, need = 100, rem = xp;
+  while (rem >= need) { rem -= need; level++; need = 100 + (level - 1) * 50; }
+  return { level, into: rem, need };
+}
+function addXP(n, why) {
+  if (!n) return;
+  const before = levelInfo(state.xp).level;
+  touchActivity();
+  state.xp += n;
+  save();
+  const after = levelInfo(state.xp).level;
+  toast('+' + n + ' XP' + (why ? ' · ' + why : '') + (after > before ? ' · Level ' + after + '! 🎉' : ''));
+  renderStats();
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function renderStats() {
+  const li = levelInfo(state.xp);
+  $('#sb-streak').textContent = currentStreak();
+  $('#sb-level').textContent = li.level;
+  $('#sb-xp').textContent = state.xp;
+  $('#sb-xpfill').style.width = Math.round(li.into / li.need * 100) + '%';
+}
+
+/* --------------------------------------------------------------- SYNTH --- */
+// Karplus-Strong plucked string rendered into a cached AudioBuffer per pitch,
+// played through a warm low-pass + body shelf + gentle compressor.
+const Synth = (() => {
+  let ctx = null, master = null;
+  const bufCache = new Map();
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const body = ctx.createBiquadFilter(); body.type = 'lowshelf'; body.frequency.value = 220; body.gain.value = 4;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.5;
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+      master = ctx.createGain(); master.gain.value = 0.9;
+      body.connect(lp); lp.connect(comp); comp.connect(master); master.connect(ctx.destination);
+      master._in = body;
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* ignore */ } }
+    return ctx;
+  }
+  function makeBuffer(N) {
+    const sr = ctx.sampleRate, len = Math.floor(sr * 3.2);
+    const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    let prev = 0, peak = 0;
+    for (let i = 0; i < N; i++) { const n = Math.random() * 2 - 1; prev = prev * 0.55 + n * 0.45; d[i] = prev; peak = Math.max(peak, Math.abs(prev)); }
+    for (let i = 0; i < N; i++) d[i] /= (peak || 1);
+    const g = Math.pow(10, -3 * N / (sr * 10.0));     // extra loop loss so the averaging filter gives the natural ~2-3 s decay
+    for (let i = N; i < len; i++) d[i] = g * 0.5 * (d[i - N] + d[i - N + 1]);
+    const fade = Math.floor(sr * 0.25);
+    for (let i = 0; i < fade; i++) d[len - 1 - i] *= i / fade;
+    return buf;
+  }
+  function pluck(freq, when, vel) {
+    if (!ensure()) return;
+    const sr = ctx.sampleRate;
+    const N = Math.max(2, Math.round(sr / freq + 0.5));
+    let buf = bufCache.get(N);
+    if (!buf) { buf = makeBuffer(N); bufCache.set(N, buf); }
+    const f0 = sr / (N - 0.5);
+    const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = freq / f0;
+    const g = ctx.createGain(), t = Math.max(when, ctx.currentTime);
+    const v = Math.min(1, vel) * (0.55 + 0.45 * Math.min(1, 150 / freq)) * 0.7;   // low strings carry more energy
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004);
+    src.connect(g); g.connect(master._in);
+    src.start(t); src.stop(t + 3.1);
+  }
+  function chordNotes(chord) {
+    const out = [];
+    chord.frets.forEach((f, s) => { if (f >= 0) out.push({ s, freq: OPEN_FREQS[s] * Math.pow(2, f / 12) }); });
+    return out;
+  }
+  // mode: 'down' | 'up' | 'arp'. Returns [{s, delay}] (seconds from `when`) for visual feedback.
+  function playChord(chord, mode, when, opts) {
+    if (!ensure()) return [];
+    opts = opts || {};
+    const t0 = when == null ? ctx.currentTime + 0.02 : when;
+    let notes = chordNotes(chord);
+    if (mode === 'up') notes = notes.slice().reverse();
+    const step = mode === 'arp' ? (opts.gap || 0.2) : (opts.stagger || 0.028);
+    const base = opts.vel || (mode === 'up' ? 0.62 : 0.82);
+    const timeline = [];
+    notes.forEach((n, i) => {
+      const jitter = mode === 'arp' ? 0 : (Math.random() - 0.5) * 0.004;
+      const vel = mode === 'arp' ? base : base * (1 - i * 0.025) * (0.94 + Math.random() * 0.12);
+      pluck(n.freq, t0 + i * step + jitter, vel);
+      timeline.push({ s: n.s, delay: i * step });
+    });
+    return timeline;
+  }
+  function pluckString(chord, s, when, vel) {
+    const f = chord.frets[s]; if (f < 0 || !ensure()) return false;
+    pluck(OPEN_FREQS[s] * Math.pow(2, f / 12), when == null ? ctx.currentTime + 0.01 : when, vel || 0.85);
+    return true;
+  }
+  function click(when, accent) {
+    if (!ensure()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = Math.max(when, ctx.currentTime);
+    o.type = 'triangle'; o.frequency.value = accent ? 1760 : 1175;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 0.7 : 0.4, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.09);
+  }
+  function chime() {                                   // end-of-drill cue: rising C-E-G
+    if (!ensure()) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.02 + i * 0.13;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.6);
+    });
+  }
+  return { ensure, playChord, pluckString, click, chime, chordNotes, now: () => (ctx ? ctx.currentTime : 0), ctx: () => ctx };
+})();
+
+// Scheduler: look-ahead timing on the audio clock; visuals fire via setTimeout aligned to audio time.
+function makeScheduler(cfg) {
+  let timer = null, next = 0, step = 0, running = false;
+  function tick() {
+    const ctx = Synth.ctx(); if (!ctx) return;
+    while (next < ctx.currentTime + 0.12) {
+      const t = next, s = step;
+      cfg.onStep(s, t);
+      setTimeout(() => { if (running) cfg.onVisual(s); }, Math.max(0, (t - ctx.currentTime) * 1000));
+      next += 60 / cfg.getBpm() / cfg.stepsPerBeat; step++;
+    }
+  }
+  return {
+    start() { const ctx = Synth.ensure(); if (!ctx) { toast('Web Audio is not supported in this browser.'); return false; } running = true; step = 0; next = ctx.currentTime + 0.08; tick(); timer = setInterval(tick, 25); return true; },
+    stop() { running = false; clearInterval(timer); timer = null; },
+    get running() { return running; }
+  };
+}
+
+/* ----------------------------------------------------------- METRONOME --- */
+const Metro = (() => {
+  const sch = makeScheduler({
+    stepsPerBeat: 1,
+    getBpm: () => state.settings.metBpm,
+    onStep: (s, t) => Synth.click(t, s % 4 === 0),
+    onVisual: s => { const dots = $$('#met-dots span'); dots.forEach((d, i) => { d.className = i === s % 4 ? ('on' + (i === 0 ? ' accent' : '')) : ''; }); }
+  });
+  function ui() {
+    const b = $('#met-toggle'); b.textContent = sch.running ? '■ Stop' : '▶ Metronome';
+    b.setAttribute('aria-pressed', String(sch.running)); b.classList.toggle('on', sch.running);
+    $('#met-bpm').textContent = state.settings.metBpm; $('#met-range').value = state.settings.metBpm;
+    if (!sch.running) $$('#met-dots span').forEach(d => { d.className = ''; });
+  }
+  return {
+    toggle() { if (sch.running) sch.stop(); else { if (typeof Jam !== 'undefined' && Jam.running) Jam.stop(); sch.start(); } ui(); },
+    stop() { sch.stop(); ui(); },
+    setBpm(v) { state.settings.metBpm = Math.max(40, Math.min(180, Math.round(v))); save(); ui(); },
+    ui, get running() { return sch.running; }
+  };
+})();
+
+/* ------------------------------------------------------------ DIAGRAMS --- */
+function chordSVG(name) {
+  const c = CHORDS[name], W = 200, H = 236, x0 = 44, sp = 23, top = 56, fh = 34, nF = 4;
+  const bottom = top + nF * fh, right = x0 + 5 * sp;
+  let s = '<svg class="chord-svg" viewBox="0 0 ' + W + ' ' + H + '" data-chord="' + name + '" role="img" aria-label="' + esc(c.full) + ' chord diagram, strings low E to high e: ' + c.frets.map((f, i) => STRING_LABELS[i] + ' ' + (f < 0 ? 'muted' : f === 0 ? 'open' : 'fret ' + f)).join(', ') + '">';
+  s += '<rect x="' + (x0 - 7) + '" y="' + top + '" width="' + (right - x0 + 14) + '" height="' + (nF * fh) + '" rx="3" fill="#f6e7c8"/>';
+  for (let f = 1; f <= nF; f++) {                                   // fret wires + numbers
+    const y = top + f * fh;
+    s += '<line x1="' + (x0 - 7) + '" y1="' + y + '" x2="' + (right + 7) + '" y2="' + y + '" stroke="#a79883" stroke-width="2"/>';
+    s += '<text x="' + (x0 - 17) + '" y="' + (y - fh / 2 + 4) + '" font-size="11" fill="#9b8a75" text-anchor="middle" font-family="sans-serif">' + f + '</text>';
+  }
+  s += '<rect x="' + (x0 - 8) + '" y="' + (top - 6) + '" width="' + (right - x0 + 16) + '" height="7" rx="2" fill="#3b2a1d"/>';   // nut
+  for (let i = 0; i < 6; i++) {                                      // strings
+    const x = x0 + i * sp;
+    s += '<line class="str-line" data-s="' + i + '" x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + bottom + '" stroke-width="' + (2.6 - i * 0.34).toFixed(2) + '" stroke-linecap="round"/>';
+  }
+  c.frets.forEach((f, i) => {                                        // X / O markers
+    const x = x0 + i * sp, y = top - 22;
+    if (f < 0) s += '<text x="' + x + '" y="' + (y + 5) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#b5442f" font-family="sans-serif">X</text>';
+    else if (f === 0) s += '<text x="' + x + '" y="' + (y + 5) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#3f6b33" font-family="sans-serif">O</text>';
+  });
+  c.frets.forEach((f, i) => {                                        // finger dots
+    if (f <= 0) return;
+    const x = x0 + i * sp, y = top + (f - 0.5) * fh;
+    s += '<circle cx="' + x + '" cy="' + y + '" r="10.5" fill="#c4561d" stroke="#8f3f12" stroke-width="1.2"/>';
+    if (c.fingers[i]) s += '<text x="' + x + '" y="' + (y + 5) + '" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">' + c.fingers[i] + '</text>';
+  });
+  STRING_LABELS.forEach((l, i) => { s += '<text x="' + (x0 + i * sp) + '" y="' + (bottom + 22) + '" font-size="13" font-weight="600" text-anchor="middle" fill="#6b4426" font-family="sans-serif">' + l + '</text>'; });
+  for (let i = 0; i < 6; i++) s += '<rect class="hit" data-s="' + i + '" x="' + (x0 + i * sp - sp / 2) + '" y="' + (top - 30) + '" width="' + sp + '" height="' + (nF * fh + 30) + '"><title>' + STRING_LABELS[i] + ' string' + (c.frets[i] < 0 ? ' (muted in this chord)' : '') + '</title></rect>';
+  return s + '</svg>';
+}
+function diagramBlock(name, opts) {
+  opts = opts || {};
+  return '<div class="diagram" data-diagram="' + name + '">' + chordSVG(name) +
+    (opts.noButtons ? '' : '<div class="btnrow">' +
+      '<button class="btn sm" data-action="strum" data-chord="' + name + '" data-dir="down">↓ Strum</button>' +
+      '<button class="btn sm ghost" data-action="strum" data-chord="' + name + '" data-dir="up">↑ Strum</button>' +
+      '<button class="btn sm wood" data-action="strum" data-chord="' + name + '" data-dir="arp">Arpeggio</button></div>') + '</div>';
+}
+function flash(container, timeline) {
+  const svg = container && container.querySelector('svg'); if (!svg) return;
+  timeline.forEach(n => {
+    setTimeout(() => {
+      const line = svg.querySelector('.str-line[data-s="' + n.s + '"]'); if (!line) return;
+      line.classList.add('pluck'); setTimeout(() => line.classList.remove('pluck'), 320);
+    }, n.delay * 1000);
+  });
+}
+function playOn(container, name, mode) { flash(container, Synth.playChord(CHORDS[name], mode)); }
+function pluckOn(svg, name, s) {
+  if (Synth.pluckString(CHORDS[name], s)) flash(svg.parentNode, [{ s, delay: 0 }]);
+  else toast(STRING_LABELS[s] + ' string is muted in ' + name);
+}
+
+/* ------------------------------------------------------------- TRAINER --- */
+const DAY = 86400000;
+function newCard() { return { ef: 2.5, reps: 0, interval: 0, lapses: 0, due: 0, last: 0, count: 0 }; }
+// SM-2 style scheduling. rating: again | hard | good | easy. Returns a new card (does not mutate).
+function sm2(card, rating, now) {
+  const c = Object.assign(newCard(), card || {});
+  if (rating === 'again') { c.reps = 0; c.interval = 0; c.lapses++; c.ef = Math.max(1.3, c.ef - 0.2); c.due = now + 10 * 60000; }
+  else {
+    if (rating === 'hard') { c.interval = c.reps === 0 ? 1 : Math.max(1, Math.round(c.interval * 1.2)); c.ef = Math.max(1.3, c.ef - 0.15); }
+    else if (rating === 'good') { c.interval = c.reps === 0 ? 1 : c.reps === 1 ? 3 : Math.round(c.interval * c.ef); }
+    else { c.interval = c.reps === 0 ? 3 : c.reps === 1 ? 7 : Math.round(c.interval * c.ef * 1.3); c.ef += 0.15; }
+    c.reps++; c.due = now + c.interval * DAY;
+  }
+  c.last = now; c.count++;
+  return c;
+}
+function cardStatus(name) {
+  const c = state.cards[name];
+  if (!c || !c.last) return 'new';
+  return (c.interval >= 21 && c.reps >= 3) ? 'master' : 'learn';
+}
+function masteryPct(name) { const c = state.cards[name]; if (!c || !c.last) return 0; return Math.round(Math.min(1, (c.reps ? Math.max(c.interval, 0.5) : 0.1) / 21) * 100); }
+function isDue(name, now) { const c = state.cards[name]; return !c || !c.last || c.due <= (now || Date.now()); }
+function dueList() {
+  const now = Date.now();
+  return CHORD_ORDER.filter(n => isDue(n, now)).sort((a, b) => (state.cards[a] ? state.cards[a].due : -1) - (state.cards[b] ? state.cards[b].due : -1));
+}
+function fmtIv(c) { if (c.interval < 1) return '10 min'; if (c.interval >= 60) return Math.round(c.interval / 30) + ' mo'; return c.interval + ' day' + (c.interval === 1 ? '' : 's'); }
+function fmtWhen(ts) {
+  const d = ts - Date.now();
+  if (d <= 0) return 'due now';
+  if (d < 3600000) return 'in ' + Math.max(1, Math.round(d / 60000)) + ' min';
+  if (d < DAY) return 'in ' + Math.round(d / 3600000) + ' h';
+  return 'in ' + Math.round(d / DAY) + ' day' + (Math.round(d / DAY) === 1 ? '' : 's');
+}
+const badgeFor = st => st === 'new' ? '<span class="badge new">New</span>' : st === 'master' ? '<span class="badge master">Mastered</span>' : '<span class="badge learn">Learning</span>';
+
+const T = { current: null, revealed: false, init: false };
+function trainerPick(exclude) {
+  const due = dueList().filter(n => n !== exclude);
+  T.current = due[0] || null;
+  T.revealed = T.current ? cardStatus(T.current) === 'new' : false;
+}
+function rateCard(r) {
+  const name = T.current; if (!name) return;
+  state.cards[name] = sm2(state.cards[name], r, Date.now());
+  state.reviews.total++;
+  save();
+  addXP({ again: 1, hard: 3, good: 8, easy: 12 }[r], name + ' reviewed');
+  trainerPick(name);
+  renderTrainer();
+}
+function renderTrainer() {
+  if (!T.init) { trainerPick(); T.init = true; }
+  const due = dueList(), mastered = CHORD_ORDER.filter(n => cardStatus(n) === 'master').length;
+  const nextDue = CHORD_ORDER.map(n => state.cards[n] && state.cards[n].due).filter(Boolean).sort((a, b) => a - b)[0];
+  let h = '<h2>Chord Trainer</h2><p class="sub">Spaced repetition: chords you find hard come back soon, easy ones come back later. Try the shape from memory, reveal it, then rate yourself honestly.</p>';
+  h += '<div class="row" style="margin-bottom:12px"><span class="badge learn">Due now: ' + due.length + '</span><span class="badge new">New: ' + CHORD_ORDER.filter(n => cardStatus(n) === 'new').length + '</span><span class="badge master">Mastered: ' + mastered + '/8</span></div>';
+  const cur = T.current;
+  h += '<div class="card">';
+  if (!cur) {
+    h += '<h3>🎉 All caught up!</h3><p class="sub" style="margin:0">No chords are due right now' + (nextDue ? ' — the next review is ' + fmtWhen(nextDue) : '') + '. Pick any chord in the library below with <b>Study</b> to keep practising.</p>';
+  } else {
+    const c = CHORDS[cur], card = state.cards[cur], st = cardStatus(cur);
+    h += '<div class="grid cols2"><div style="text-align:center"><div class="big-chord">' + esc(cur) + '</div><div class="sub" style="margin:2px 0 8px">' + esc(c.full) + ' ' + badgeFor(st) + '</div>';
+    h += T.revealed ? diagramBlock(cur) : '<p style="padding:30px 10px;color:var(--muted)">Form <b>' + esc(cur) + '</b> on your guitar from memory. Check every string rings, then reveal the fingering.</p><button class="btn" data-action="reveal">Reveal fingering</button>';
+    h += '</div><div>';
+    if (T.revealed) {
+      h += '<h3>How did it go?</h3><p class="sub" style="margin:0 0 4px">' + esc(c.tip) + '</p>';
+      h += '<p class="sub" style="margin:0 0 4px;font-size:.82rem">' + (card && card.last ? 'Reviewed ' + card.count + '× · ease ' + card.ef.toFixed(2) + ' · next review ' + fmtWhen(card.due) : 'First time seeing this chord — study the shape, play it slowly, then rate.') + '</p>';
+      h += '<div class="rate">' + [['again', 'Again'], ['hard', 'Hard'], ['good', 'Good'], ['easy', 'Easy']].map(([k, l]) => '<button class="r-' + k + '" data-action="rate" data-r="' + k + '">' + l + '<small>' + fmtIv(sm2(card, k, Date.now())) + '</small></button>').join('') + '</div>';
+      h += '<p class="sub" style="margin-top:10px;font-size:.82rem"><b>Again</b> = couldn\'t play it · <b>Hard</b> = slow or buzzy · <b>Good</b> = clean · <b>Easy</b> = instant.</p>';
+    } else h += '<h3>Recall first</h3><p class="sub">Retrieving the shape before you look is what makes it stick.</p>';
+    h += '</div></div>';
+  }
+  h += '</div><h2 style="margin-top:18px">Chord Library</h2><p class="sub">Tap a string to hear it, or audition the whole chord.</p><div class="grid libgrid">';
+  CHORD_ORDER.forEach(n => {
+    const c = state.cards[n], st = cardStatus(n);
+    h += '<div class="tile' + (n === cur ? ' sel' : '') + '" data-diagram="' + n + '"><div class="nm">' + esc(n) + ' <span style="font-weight:400;font-size:.8rem;color:var(--muted)">' + esc(CHORDS[n].full) + '</span></div>' +
+      '<div class="meta">' + badgeFor(st) + ' ' + (c && c.last ? fmtWhen(c.due) : 'not started') + '</div>' + diagramBlock(n, { noButtons: true }) +
+      '<div class="bar" style="margin:6px 0" title="Mastery ' + masteryPct(n) + '%"><i style="width:' + masteryPct(n) + '%"></i></div>' +
+      '<div class="row" style="justify-content:center;gap:5px"><button class="btn sm" data-action="strum" data-chord="' + n + '" data-dir="down">↓</button><button class="btn sm ghost" data-action="strum" data-chord="' + n + '" data-dir="up">↑</button><button class="btn sm wood" data-action="strum" data-chord="' + n + '" data-dir="arp">Arp</button><button class="btn sm ghost" data-action="study" data-chord="' + n + '">Study</button></div></div>';
+  });
+  $('#panel-trainer').innerHTML = h + '</div>';
+}
+
+/* --------------------------------------------------------------- DRILL --- */
+const Drill = { running: false, start: 0, count: 0, turn: 0, iv: null, last: null };
+const pairKey = (a, b) => [a, b].sort().join('-');
+const pairLabel = key => key.split('-').join(' ↔ ');
+function renderDrill() {
+  const [a, b] = state.settings.drillPair, key = pairKey(a, b), best = state.drills.best[key] || 0, run = Drill.running;
+  const opt = sel => CHORD_ORDER.map(n => '<option value="' + n + '"' + (n === sel ? ' selected' : '') + '>' + n + '</option>').join('');
+  let h = '<h2>1-Minute Chord Changes</h2><p class="sub">Switch between two chords as many times as you can in 60 seconds. Tap the big button (or press <b>Space</b>) for every <b>clean</b> change — all strings ringing, no buzz.</p>';
+  h += '<div class="card"><div class="row" style="margin-bottom:8px"><span class="lab">Quick pairs</span>' + DRILL_PRESETS.map(p => '<button class="pill" data-action="drill-preset" data-a="' + p[0] + '" data-b="' + p[1] + '" aria-pressed="' + (pairKey(p[0], p[1]) === key) + '"' + (run ? ' disabled' : '') + '>' + p[0] + ' ↔ ' + p[1] + '</button>').join('') + '</div>';
+  h += '<div class="row"><label>Chord 1 <select id="drill-a"' + (run ? ' disabled' : '') + '>' + opt(a) + '</select></label><label>Chord 2 <select id="drill-b"' + (run ? ' disabled' : '') + '>' + opt(b) + '</select></label>' + (a === b ? '<span style="color:var(--red)">Pick two different chords.</span>' : '') + '</div></div>';
+  h += '<div class="grid cols2"><div class="card" data-diagram="' + a + '"><h3 style="text-align:center">' + esc(a) + ' · ' + esc(CHORDS[a].full) + '</h3>' + diagramBlock(a) + '</div><div class="card" data-diagram="' + b + '"><h3 style="text-align:center">' + esc(b) + ' · ' + esc(CHORDS[b].full) + '</h3>' + diagramBlock(b) + '</div></div>';
+  h += '<div class="card"><div class="grid cols2"><div style="text-align:center"><div class="lab">Time left</div><div class="timer" id="drill-time">' + (run ? 60 : 60) + '</div><div class="bar" style="margin:10px auto;max-width:300px"><i id="drill-bar" style="width:100%"></i></div>';
+  h += '<div class="row" style="justify-content:center">' + (run ? '<button class="btn danger" data-action="drill-cancel">Cancel</button>' : '<button class="btn" data-action="drill-start"' + (a === b ? ' disabled' : '') + '>▶ Start 60-second drill</button>') + '</div>';
+  h += '<p class="sub" style="margin-top:10px">Personal best for ' + esc(a) + ' ↔ ' + esc(b) + ': <b>' + best + '</b> changes</p></div>';
+  h += '<div style="text-align:center"><div class="lab">Clean changes</div><div class="count" id="drill-count">' + Drill.count + '</div><div class="sub" id="drill-next" style="margin:0 0 8px">' + (run ? 'Now play: <b>' + esc(Drill.turn ? b : a) + '</b>' : 'Start the drill, then tap for each change.') + '</div>';
+  h += '<button class="tapbtn" data-action="drill-tap" id="drill-tap"' + (run ? '' : ' disabled') + '>TAP — clean change<br><small style="font-size:.8rem;font-weight:500">or press Space</small></button></div></div></div>';
+  if (Drill.last && !run) {
+    const l = Drill.last;
+    h += '<div class="card" style="border-color:var(--amber)"><h3>' + (l.pb ? '🏆 New personal best!' : 'Drill complete') + '</h3><p style="margin:0">' + pairLabel(l.pair) + ': <b>' + l.count + '</b> clean changes in 60 s · +' + l.xp + ' XP' + (l.pb ? '' : ' · best is ' + l.best) + '</p></div>';
+  }
+  const hist = state.drills.history.slice(0, 8);
+  h += '<div class="card"><h3>Recent drills</h3>' + (hist.length ? '<table><tr><th>When</th><th>Pair</th><th>Changes</th></tr>' + hist.map(x => '<tr><td>' + esc(new Date(x.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + new Date(x.ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '</td><td>' + esc(pairLabel(x.pair)) + '</td><td><b>' + x.count + '</b></td></tr>').join('') + '</table>' : '<p class="sub" style="margin:0">No drills yet. Your first one sets the bar!</p>') + '</div>';
+  $('#panel-drill').innerHTML = h;
+}
+function drillStart() {
+  const [a, b] = state.settings.drillPair; if (a === b) return;
+  if (!Synth.ensure()) toast('Audio not supported — the drill still works silently.');
+  Drill.running = true; Drill.count = 0; Drill.turn = 0; Drill.last = null; Drill.start = performance.now();
+  clearInterval(Drill.iv); Drill.iv = setInterval(drillTick, 100);
+  renderDrill();
+}
+function drillTick() {
+  const left = 60 - (performance.now() - Drill.start) / 1000;
+  if (left <= 0) { drillFinish(); return; }
+  const t = $('#drill-time'), bar = $('#drill-bar');
+  if (t) t.textContent = Math.ceil(left);
+  if (bar) bar.style.width = (left / 60 * 100) + '%';
+}
+function drillTap() {
+  if (!Drill.running) return;
+  Drill.count++; Drill.turn ^= 1;
+  const [a, b] = state.settings.drillPair;
+  $('#drill-count').textContent = Drill.count;
+  $('#drill-next').innerHTML = 'Now play: <b>' + esc(Drill.turn ? b : a) + '</b>';
+  Synth.click(Synth.now() + 0.001, false);
+}
+function drillCancel() { clearInterval(Drill.iv); Drill.running = false; Drill.count = 0; renderDrill(); }
+function drillFinish() {
+  clearInterval(Drill.iv); Drill.running = false;
+  const [a, b] = state.settings.drillPair, key = pairKey(a, b), prev = state.drills.best[key] || 0, count = Drill.count;
+  const pb = count > prev && count > 0;
+  if (pb) state.drills.best[key] = count;
+  state.drills.history.unshift({ pair: key, count, ts: Date.now() }); state.drills.history = state.drills.history.slice(0, 30);
+  state.drills.total++;
+  const xp = 10 + count * 2 + (pb ? 20 : 0);
+  Drill.last = { pair: key, count, pb, xp, best: state.drills.best[key] || 0 };
+  save(); Synth.chime(); addXP(xp, 'drill complete');
+  renderDrill();
+}
+
+/* -------------------------------------------------------------- JAMMER --- */
+const Jam = (() => {
+  const J = { pos: { bar: 0, slot: 0 }, sessionXP: 0 };
+  const prog = () => state.settings.prog;
+  const sch = makeScheduler({
+    stepsPerBeat: 2,
+    getBpm: () => state.settings.jamBpm,
+    onStep: (s, t) => {
+      const p = prog(); if (!p.length) return;
+      const slot = s % 8, chord = CHORDS[p[Math.floor(s / 8) % p.length]];
+      if (state.settings.jamClick && slot % 2 === 0) Synth.click(t, slot === 0);
+      const ev = PATTERNS[state.settings.pattern].slots[slot];
+      if (ev === 'D' || ev === 'U') Synth.playChord(chord, ev === 'D' ? 'down' : 'up', t, { stagger: 0.022, vel: ev === 'D' ? 0.85 : 0.6 });
+      else if (ev !== null && ev !== undefined) {
+        const n = Synth.chordNotes(chord), len = n.length;
+        const pick = ev === 'b' ? n[0] : ev === 'b2' ? n[Math.min(1, len - 1)] : n[Math.max(0, len - 4 + ev)];
+        if (pick) Synth.pluckString(chord, pick.s, t, 0.8);
+      }
+    },
+    onVisual: s => {
+      const p = prog(), bar = Math.floor(s / 8), slot = s % 8;
+      if (slot === 0 && p.length && bar > 0 && bar % p.length === 0) {
+        state.jam.loops++; save();
+        if (J.sessionXP < 30) { J.sessionXP += 3; addXP(3, 'progression loop'); }
+      }
+      J.pos = { bar, slot }; updateLive();
+    }
+  });
+  function chordAt(offset) { const p = prog(); return p.length ? p[(J.pos.bar + offset) % p.length] : null; }
+  function updateLive() {
+    const p = prog(), idx = p.length ? J.pos.bar % p.length : 0, cur = chordAt(0), nxt = chordAt(1), run = sch.running;
+    const curBox = $('#jam-cur'); if (!curBox) return;
+    if (curBox.dataset.chord !== String(cur)) {
+      curBox.dataset.chord = String(cur);
+      curBox.innerHTML = cur ? '<div class="big-chord">' + esc(cur) + '</div>' + diagramBlock(cur, { noButtons: true }) : '<p class="sub">Add chords to begin.</p>';
+      curBox.setAttribute('data-diagram', cur || '');
+    }
+    const nb = $('#jam-next'); if (nb && nb.dataset.chord !== String(nxt)) { nb.dataset.chord = String(nxt); nb.innerHTML = nxt ? '<div class="nm" style="font-family:var(--serif);font-weight:700;font-size:1.4rem">' + esc(nxt) + '</div>' + diagramBlock(nxt, { noButtons: true }) : ''; }
+    $$('#jam-chips .chip').forEach((c, i) => c.classList.toggle('active', run && i === idx));
+    $$('#jam-beats span').forEach((d, i) => { const on = run && Math.floor(J.pos.slot / 2) === i; d.className = on ? 'on' + (i === 0 ? ' accent' : '') : ''; });
+    $$('#jam-slots div').forEach((d, i) => d.classList.toggle('on', run && i === J.pos.slot));
+    const bl = $('#jam-bar'); if (bl) bl.textContent = p.length ? (run ? 'Bar ' + (idx + 1) + ' of ' + p.length : 'Ready · ' + p.length + ' bar' + (p.length === 1 ? '' : 's') + ' per loop') : '';
+  }
+  function setProg(list, id) { state.settings.prog = list; state.settings.progId = id; save(); J.pos = { bar: 0, slot: 0 }; if (sch.running) { /* keep playing; mapping adapts */ } renderJam(); }
+  return {
+    get running() { return sch.running; },
+    start() { if (!prog().length) { toast('Add at least one chord first.'); return; } Metro.stop(); J.sessionXP = 0; J.pos = { bar: 0, slot: 0 }; if (sch.start()) { state.jam.sessions++; save(); } renderJam(); },
+    stop() { sch.stop(); J.pos = { bar: 0, slot: 0 }; if ($('#panel-jam') && $('#panel-jam').innerHTML) renderJam(); },
+    toggle() { if (sch.running) this.stop(); else this.start(); },
+    preset(id) { const p = PROG_PRESETS.find(x => x.id === id); if (p) setProg(p.chords.slice(), p.id); },
+    add(n) { if (!CHORDS[n]) return; if (prog().length >= 16) { toast('Max 16 chords'); return; } setProg(prog().concat(n), 'custom'); },
+    remove(i) { const p = prog().slice(); p.splice(i, 1); setProg(p, 'custom'); },
+    move(i, d) { const p = prog().slice(), j = i + d; if (j < 0 || j >= p.length) return; [p[i], p[j]] = [p[j], p[i]]; setProg(p, 'custom'); },
+    clear() { setProg([], 'custom'); },
+    updateLive
+  };
+})();
+function renderJam() {
+  const st = state.settings, p = st.prog, run = Jam.running;
+  let h = '<h2>Progression Builder &amp; Play-Along Jammer</h2><p class="sub">Pick a preset or build your own, choose a strumming pattern, and the app plays the rhythm guitar with you. Each chord lasts one bar (4 beats).</p>';
+  h += '<div class="card"><div class="row" style="margin-bottom:10px"><span class="lab">Presets</span>' + PROG_PRESETS.map(x => '<button class="pill" data-action="jam-preset" data-id="' + x.id + '" aria-pressed="' + (st.progId === x.id) + '" title="' + esc(x.desc) + '">' + esc(x.label) + '</button>').join('') + '<button class="pill" aria-pressed="' + (st.progId === 'custom') + '" disabled>Custom</button></div>';
+  const cur = PROG_PRESETS.find(x => x.id === st.progId);
+  h += '<p class="sub" style="margin:0 0 8px">' + (cur ? esc(cur.label) + ': ' + esc(cur.desc) : 'Custom progression') + '</p>';
+  h += '<div class="chips" id="jam-chips">' + (p.length ? p.map((n, i) => '<div class="chip"><span class="idx">' + (i + 1) + '</span>' + esc(n) + '<button data-action="jam-move" data-i="' + i + '" data-d="-1" aria-label="Move ' + esc(n) + ' earlier"' + (i === 0 ? ' disabled' : '') + '>◀</button><button data-action="jam-move" data-i="' + i + '" data-d="1" aria-label="Move ' + esc(n) + ' later"' + (i === p.length - 1 ? ' disabled' : '') + '>▶</button><button data-action="jam-remove" data-i="' + i + '" aria-label="Remove ' + esc(n) + '">✕</button></div>').join('') : '<span class="sub">Empty — add chords below.</span>') + '</div>';
+  h += '<div class="row" style="margin-top:12px"><span class="lab">Add chord</span>' + CHORD_ORDER.map(n => '<button class="btn sm ghost" data-action="jam-add" data-chord="' + n + '">+ ' + n + '</button>').join('') + '<button class="btn sm danger" data-action="jam-clear">Clear</button></div></div>';
+  h += '<div class="card"><div class="row"><button class="btn" id="jam-play" data-action="jam-toggle" style="min-width:110px">' + (run ? '■ Stop' : '▶ Play') + '</button>';
+  h += '<label class="row" style="gap:6px">BPM <input type="range" id="jam-bpm" min="40" max="180" value="' + st.jamBpm + '"> <b id="jam-bpm-val" style="min-width:2.2em">' + st.jamBpm + '</b></label>';
+  h += '<label>Strumming <select id="jam-pattern">' + Object.keys(PATTERNS).map(k => '<option value="' + k + '"' + (k === st.pattern ? ' selected' : '') + '>' + esc(PATTERNS[k].label) + '</option>').join('') + '</select></label>';
+  h += '<label><input type="checkbox" id="jam-click"' + (st.jamClick ? ' checked' : '') + '> Metronome click</label></div></div>';
+  h += '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="jam-bar"></b><span class="dots" id="jam-beats" aria-hidden="true"><span></span><span></span><span></span><span></span></span></div>';
+  h += '<div class="slots" id="jam-slots" style="margin-bottom:12px">' + PATTERNS[st.pattern].slots.map((e, i) => '<div class="' + (e !== null ? 'act' : '') + '"><small>' + COUNTS[i] + '</small>' + (e === 'D' ? '↓' : e === 'U' ? '↑' : e === null ? '·' : '●') + '</div>').join('') + '</div>';
+  h += '<div class="grid cols2"><div style="text-align:center"><div class="lab">Now playing</div><div id="jam-cur" data-diagram="" data-chord="__none__"></div></div><div style="text-align:center"><div class="lab">Up next</div><div id="jam-next" style="max-width:150px;margin:0 auto" data-chord="__none__"></div></div></div></div>';
+  $('#panel-jam').innerHTML = h;
+  Jam.updateLive();
+}
+
+/* ------------------------------------------------------------ PROGRESS --- */
+const UI = { resetAsk: false, cat: 'All' };
+function lessonStages() {
+  const d = Array.isArray(LESSON_PATH_DATA) ? LESSON_PATH_DATA : [];
+  if (d.length && !Array.isArray(d[0].steps)) {                       // flat form: group by `stage`
+    const map = new Map();
+    d.forEach(it => {
+      const n = it.stage || 1;
+      if (!map.has(n)) map.set(n, { stage: n, id: 'stage-' + n, title: it.stageTitle || ('Stage ' + n), goal: it.stageGoal || '', steps: [] });
+      map.get(n).steps.push(it);
+    });
+    return Array.from(map.values()).sort((a, b) => a.stage - b.stage);
+  }
+  return d.map(s => Object.assign({}, s, { steps: Array.isArray(s.steps) ? s.steps : [] }));
+}
+function lessonCounts() {
+  let total = 0, done = 0;
+  lessonStages().forEach(s => s.steps.forEach(st => { total++; if (state.lessons.done[st.id]) done++; }));
+  return { total, done };
+}
+function renderProgress() {
+  const li = levelInfo(state.xp), lc = lessonCounts(), mastered = CHORD_ORDER.filter(n => cardStatus(n) === 'master').length;
+  const reviewed = CHORD_ORDER.filter(n => cardStatus(n) !== 'new').length;
+  const sc = (big, lab, extra) => '<div class="card" style="margin:0"><div class="big-num">' + big + '</div><div class="lab">' + lab + '</div>' + (extra || '') + '</div>';
+  let h = '<h2>Your Progress</h2><p class="sub">Everything here is saved in this browser.</p><div class="grid statgrid" style="margin-bottom:14px">';
+  h += sc('🔥 ' + currentStreak(), 'Daily streak', '<div class="sub" style="margin:2px 0 0;font-size:.78rem">Longest: ' + state.streak.longest + ' day' + (state.streak.longest === 1 ? '' : 's') + '</div>');
+  h += sc('Lv ' + li.level, 'Level', '<div class="bar" style="margin-top:6px"><i style="width:' + Math.round(li.into / li.need * 100) + '%"></i></div><div class="sub" style="margin:2px 0 0;font-size:.78rem">' + state.xp + ' XP · ' + (li.need - li.into) + ' to next level</div>');
+  h += sc(state.reviews.total, 'Chord reviews', '<div class="sub" style="margin:2px 0 0;font-size:.78rem">' + reviewed + '/8 chords started</div>');
+  h += sc(mastered + '/8', 'Chords mastered');
+  h += sc(state.drills.total, '1-min drills done');
+  h += sc(state.jam.loops, 'Jam loops played');
+  h += sc(lc.done + '/' + lc.total, 'Lesson steps done');
+  h += '</div>';
+  h += '<div class="card"><h3>Chord mastery</h3>' + CHORD_ORDER.map(n => {
+    const c = state.cards[n];
+    return '<div class="row" style="margin:6px 0;flex-wrap:nowrap"><b style="width:2.6em;font-family:var(--serif)">' + n + '</b><div class="bar" style="flex:1"><i style="width:' + masteryPct(n) + '%"></i></div><span style="width:8.5em;text-align:right;font-size:.8rem;color:var(--muted)">' + (c && c.last ? fmtWhen(c.due) : 'new') + '</span>' + badgeFor(cardStatus(n)) + '</div>';
+  }).join('') + '</div>';
+  const keys = Object.keys(state.drills.best).sort();
+  h += '<div class="card"><h3>1-minute drill personal bests</h3>' + (keys.length ? '<table><tr><th>Chord pair</th><th>Best changes / min</th></tr>' + keys.map(k => '<tr><td>' + esc(pairLabel(k)) + '</td><td><b>' + state.drills.best[k] + '</b></td></tr>').join('') + '</table>' : '<p class="sub" style="margin:0">No personal bests yet — try the 1-Minute Changes tab.</p>') + '</div>';
+  h += '<div class="card"><h3>Reset progress</h3><p class="sub" style="margin-top:0">Clears your streak, XP, chord schedule, drill bests, and lesson checkmarks on this device. This cannot be undone.</p>';
+  h += UI.resetAsk ? '<div class="row"><b style="color:var(--red)">Really erase everything?</b><button class="btn danger" data-action="reset-confirm">Yes, reset all progress</button><button class="btn ghost" data-action="reset-cancel">Keep my progress</button></div>' : '<button class="btn ghost" data-action="reset-ask">Reset progress…</button>';
+  $('#panel-progress').innerHTML = h + '</div>';
+}
+function resetAll() {
+  Metro.stop(); Jam.stop();
+  if (Drill.running) { clearInterval(Drill.iv); Drill.running = false; }
+  state = defaultState(); Drill.last = null; Drill.count = 0; T.init = false; UI.resetAsk = false; UI.cat = 'All';
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+  memoryStore = null; save(); renderStats(); Metro.ui(); showTab(activeTab); toast('Progress reset');
+}
+
+/* ----------------------------------------------- RESOURCES & LESSON PATH --- */
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
+function renderResources() {
+  const res = Array.isArray(RESOURCES_DATA) ? RESOURCES_DATA : [], byId = {};
+  res.forEach(r => { byId[r.id] = r; });
+  const stages = lessonStages(), lc = lessonCounts();
+  const anyPh = res.some(r => r.placeholder) || stages.some(s => s.steps.some(x => x.placeholder));
+  let h = '<div class="row" style="justify-content:space-between"><h2>Lesson Path</h2><button class="btn sm ghost" data-action="jump-resources">Curated resources ↓</button></div><p class="sub">Work through the steps in order and check them off. Completing a step the first time earns 15 XP.</p>';
+  if (anyPh) h += '<div class="banner"><b>Placeholder content.</b> Items marked “Placeholder” are slots waiting for Chef’s verified links and pedagogy notes. Replace <code>RESOURCES_DATA</code> and <code>LESSON_PATH_DATA</code> in the page source to fill them in.</div>';
+  h += '<div class="card"><div class="row" style="justify-content:space-between"><b>' + lc.done + ' of ' + lc.total + ' steps complete</b><span class="lab">' + (lc.total ? Math.round(lc.done / lc.total * 100) : 0) + '%</span></div><div class="bar" style="margin-top:6px"><i style="width:' + (lc.total ? lc.done / lc.total * 100 : 0) + '%"></i></div></div>';
+  stages.forEach(s => {
+    const sd = s.steps.filter(x => state.lessons.done[x.id]).length;
+    h += '<div class="card stage"><h3>Stage ' + esc(s.stage) + ': ' + esc(s.title) + ' <span>· ' + sd + '/' + s.steps.length + '</span></h3>' + (s.goal ? '<p class="sub" style="margin:0 0 4px">' + esc(s.goal) + '</p>' : '');
+    s.steps.forEach(x => {
+      const done = !!state.lessons.done[x.id];
+      const links = (x.resourceIds || []).map(id => byId[id]).filter(Boolean);
+      h += '<div class="step' + (done ? ' done' : '') + '"><input type="checkbox" id="chk-' + esc(x.id) + '" data-lesson="' + esc(x.id) + '"' + (done ? ' checked' : '') + '><div style="flex:1"><label for="chk-' + esc(x.id) + '" class="st">' + esc(x.title) + '</label>' + (x.placeholder ? ' <span class="badge ph">Placeholder</span>' : '') + (x.estMinutes ? ' <span class="badge">' + esc(x.estMinutes) + ' min</span>' : '') +
+        (x.summary ? '<div class="sub" style="margin:2px 0 0">' + esc(x.summary) + '</div>' : '') + (x.pedagogyNote ? '<div class="note"><b>Why:</b> ' + esc(x.pedagogyNote) + '</div>' : '') +
+        '<div class="row" style="margin-top:6px;gap:6px">' + (['trainer', 'drill', 'jam'].includes(x.appTab) ? '<button class="btn sm wood" data-action="open-tab" data-tab-target="' + x.appTab + '">Open in app →</button>' : '') +
+        links.map(r => '<button class="btn sm ghost" data-action="goto-res" data-id="' + esc(r.id) + '">📚 ' + esc(r.title) + '</button>').join('') + '</div></div></div>';
+    });
+    h += '</div>';
+  });
+  const cats = ['All'].concat(Array.from(new Set(res.map(r => r.category).filter(Boolean))));
+  if (!cats.includes(UI.cat)) UI.cat = 'All';
+  const shown = res.filter(r => UI.cat === 'All' || r.category === UI.cat);
+  h += '<div class="row" style="justify-content:space-between;margin-top:22px"><h2 id="curated-resources" style="margin:0">Curated Resources</h2><button class="btn sm ghost" data-action="jump-lessons">↑ Lesson path</button></div><p class="sub">Videos, tools, and reading picked for beginners.</p>';
+  h += '<div class="row" style="margin-bottom:12px" role="group" aria-label="Filter resources by category">' + cats.map(c => '<button class="pill" data-action="res-cat" data-cat="' + esc(c) + '" aria-pressed="' + (c === UI.cat) + '">' + esc(c) + '</button>').join('') + '</div>';
+  h += '<div class="grid cols2">' + (shown.length ? shown.map(r => {
+    const url = safeUrl(r.url);
+    return '<div class="card rcard" id="res-' + esc(r.id) + '" style="margin:0"><h3>' + esc(r.title) + '</h3><div class="meta">' +
+      (r.placeholder ? '<span class="badge ph">Placeholder</span>' : r.verified ? '<span class="badge master">Verified</span>' : '') +
+      (r.type ? '<span class="badge">' + esc(r.type) + '</span>' : '') + (r.category ? '<span class="badge">' + esc(r.category) + '</span>' : '') +
+      (r.stage ? '<span class="badge">Stage ' + esc(r.stage) + '</span>' : '') + (r.difficulty ? '<span class="badge">' + esc(r.difficulty) + '</span>' : '') + (r.cost ? '<span class="badge">' + esc(r.cost) + '</span>' : '') + '</div>' +
+      (r.summary ? '<p style="margin:0 0 6px">' + esc(r.summary) + '</p>' : '') + (r.pedagogyNote ? '<div class="note"><b>Teaching note:</b> ' + esc(r.pedagogyNote) + '</div>' : '') +
+      '<div class="row" style="margin-top:8px;justify-content:space-between">' + (r.source ? '<span class="sub" style="margin:0;font-size:.8rem">Source: ' + esc(r.source) + '</span>' : '<span></span>') +
+      (url ? '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open ↗</a>' : '<span class="sub" style="margin:0;font-size:.8rem">Link coming soon</span>') + '</div></div>';
+  }).join('') : '<p class="sub">No resources in this category yet.</p>') + '</div>';
+  $('#panel-resources').innerHTML = h;
+}
+
+/* ------------------------------------------------------------ APP WIRING --- */
+const TABS = { trainer: renderTrainer, drill: renderDrill, jam: renderJam, progress: renderProgress, resources: renderResources };
+let activeTab = 'trainer';
+function showTab(id) {
+  if (!TABS[id]) return;
+  if (activeTab === 'jam' && id !== 'jam' && Jam.running) Jam.stop();
+  if (activeTab === 'drill' && id !== 'drill' && Drill.running) { drillCancel(); toast('Drill cancelled'); }
+  activeTab = id;
+  $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+  TABS[id]();
+}
+document.addEventListener('click', e => {
+  const hit = e.target.closest && e.target.closest('.chord-svg .hit');
+  if (hit) { const svg = hit.ownerSVGElement; Synth.ensure(); pluckOn(svg, svg.dataset.chord, +hit.dataset.s); return; }
+  const tabBtn = e.target.closest('nav.tabs [data-tab]');
+  if (tabBtn) { showTab(tabBtn.dataset.tab); return; }
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  const d = el.dataset;
+  switch (d.action) {
+    case 'met-toggle': Metro.toggle(); break;
+    case 'met-bpm': Metro.setBpm(state.settings.metBpm + (+d.d)); break;
+    case 'strum': Synth.ensure(); playOn(el.closest('[data-diagram]'), d.chord, d.dir); break;
+    case 'reveal': T.revealed = true; renderTrainer(); break;
+    case 'rate': rateCard(d.r); break;
+    case 'study': T.current = d.chord; T.revealed = true; renderTrainer(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'drill-preset': state.settings.drillPair = [d.a, d.b]; save(); renderDrill(); break;
+    case 'drill-start': drillStart(); break;
+    case 'drill-cancel': drillCancel(); break;
+    case 'drill-tap': drillTap(); break;
+    case 'jam-preset': Jam.preset(d.id); break;
+    case 'jam-add': Jam.add(d.chord); break;
+    case 'jam-remove': Jam.remove(+d.i); break;
+    case 'jam-move': Jam.move(+d.i, +d.d); break;
+    case 'jam-clear': Jam.clear(); break;
+    case 'jam-toggle': Jam.toggle(); break;
+    case 'res-cat': UI.cat = d.cat; renderResources(); break;
+    case 'open-tab': showTab(d.tabTarget); break;
+    case 'jump-resources': { const t = document.getElementById('curated-resources'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break;
+    case 'jump-lessons': window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'goto-res': UI.cat = 'All'; renderResources(); { const t = document.getElementById('res-' + d.id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } break;
+    case 'reset-ask': UI.resetAsk = true; renderProgress(); break;
+    case 'reset-cancel': UI.resetAsk = false; renderProgress(); break;
+    case 'reset-confirm': resetAll(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'met-range') Metro.setBpm(+e.target.value);
+  else if (id === 'jam-bpm') { state.settings.jamBpm = +e.target.value; save(); $('#jam-bpm-val').textContent = e.target.value; }
+});
+document.addEventListener('change', e => {
+  const t = e.target, id = t.id;
+  if (id === 'jam-pattern') { state.settings.pattern = t.value; save(); renderJam(); }
+  else if (id === 'jam-click') { state.settings.jamClick = t.checked; save(); }
+  else if (id === 'drill-a' || id === 'drill-b') { state.settings.drillPair = [$('#drill-a').value, $('#drill-b').value]; save(); renderDrill(); }
+  else if (t.dataset && t.dataset.lesson) {
+    const lid = t.dataset.lesson;
+    if (t.checked) { state.lessons.done[lid] = true; const first = !state.lessons.xpAwarded[lid]; state.lessons.xpAwarded[lid] = true; save(); if (first) addXP(15, 'lesson step complete'); else renderStats(); }
+    else { delete state.lessons.done[lid]; save(); }
+    renderResources();
+    const again = document.getElementById('chk-' + lid); if (again) again.focus({ preventScroll: true });
+  }
+});
+document.addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.key === ' ') && activeTab === 'drill' && Drill.running) { e.preventDefault(); if (!e.repeat) drillTap(); }
+  if (e.target.closest && e.target.closest('nav.tabs') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    const tabs = $$('nav.tabs button'), i = tabs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
+    const nb = tabs[(i + tabs.length) % tabs.length]; nb.focus(); showTab(nb.dataset.tab);
+  }
+});
+document.addEventListener('keyup', e => { if ((e.code === 'Space' || e.key === ' ') && activeTab === 'drill' && Drill.running) e.preventDefault(); });
+(function unlockAudio() {                       // browsers require a user gesture before audio can start
+  const go = () => { Synth.ensure(); document.removeEventListener('pointerdown', go, true); document.removeEventListener('keydown', go, true); };
+  document.addEventListener('pointerdown', go, true); document.addEventListener('keydown', go, true);
+})();
+renderStats(); Metro.ui(); showTab('trainer');
+</script>
+</body>
+</html>
