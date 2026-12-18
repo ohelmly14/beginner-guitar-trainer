@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beginner Guitar Trainer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#faf3e8; --card:#fffaf2; --ink:#3b2a1d; --muted:#7d6652; --wood:#6b4426; --wood-d:#4a2d17;
@@ -31,6 +32,7 @@ header.top p{margin:2px 0 0;font-size:.85rem;opacity:.8}
 .dots span.on.accent{background:var(--rust)}
 nav.tabs{display:flex;gap:4px;padding:10px 14px 0;overflow-x:auto;border-bottom:2px solid var(--line);background:var(--bg)}
 nav.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
+nav.tabs .narrow{display:none}
 nav.tabs button:hover{background:var(--cream)}
 nav.tabs button[aria-selected=true]{color:var(--wood-d);border-bottom-color:var(--amber);background:var(--card)}
 main{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
@@ -105,6 +107,7 @@ th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .lab{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .stage{margin-bottom:12px}
 .stage h3 span{font-weight:500;color:var(--muted);font-size:.85rem}
+.stage h3 span.badge{font-weight:700;color:var(--wood);font-size:.72rem}
 .step{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .step:last-child{border-bottom:0}
 .step input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:none}
@@ -117,7 +120,74 @@ th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--wood-d);color:#fff;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s;z-index:50;font-weight:600;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
-@media (max-width:600px){.timer{font-size:3.4rem}.met{margin-left:0}.big-chord{font-size:2.6rem}}
+.step,.ms,.song,#wish-form{scroll-margin-top:76px}
+.ms-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+.ms-legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--line);background:#fff;box-sizing:border-box}
+.swatch.done{background:var(--green);border-color:#3d6b2f}
+.swatch.current{background:var(--amber);border-color:var(--amber-d)}
+.journey{list-style:none;margin:12px auto 0;padding:4px 0 0;max-width:640px}
+.ms{position:relative;margin:0 0 12px}
+.ms-track{position:relative}
+.ms::before{content:"";position:absolute;left:20.5px;top:22px;bottom:-12px;width:3px;background:var(--line);border-radius:3px;z-index:0}
+.ms.done::before{background:var(--green)}
+.ms:last-child::before{display:none}
+.ms-hit{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+.ms-node{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#fff;border:3px solid var(--line);color:var(--muted);position:relative;z-index:1;box-shadow:var(--shadow)}
+.ms.done .ms-node{background:var(--green);border-color:#3d6b2f;color:#fff}
+.ms.current .ms-node{background:var(--amber);border-color:var(--amber-d);color:#fff;box-shadow:0 0 0 4px #f6d6a8}
+.ms-body{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);min-width:0}
+.ms.current .ms-body{border-color:var(--amber);box-shadow:0 0 0 2px #f6d6a8}
+.ms.done .ms-body{background:#f4f8ef}
+.ms-hit:hover .ms-body{border-color:var(--amber)}
+.ms-hit:focus-visible{outline:3px solid #f0b469;outline-offset:3px;border-radius:14px}
+.ms-kicker{display:block;font-size:.72rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.ms-name{display:block;font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--wood-d);overflow-wrap:anywhere;line-height:1.25}
+.ms-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:.8rem;color:var(--muted)}
+.ms-blurb{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}
+.ms-detail{margin:8px 0 2px 56px;background:#fff;border:1px dashed var(--amber);border-radius:12px;padding:10px 12px;position:relative;z-index:1}
+.ms-detail .step{padding:7px 0}
+.step.spotlight{background:#fff6e4;border-radius:10px;margin:0 -6px;padding-left:6px;padding-right:6px;box-shadow:inset 3px 0 0 var(--amber)}
+.ms-strip-wrap{margin-top:4px}
+.ms-strip{display:flex;align-items:stretch;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ms-stop{display:flex;align-items:center;scroll-snap-align:start;flex:none}
+.ms-stop button{width:172px;min-height:92px;border-radius:12px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);padding:8px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ms-stop button .dot{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:.78rem;font-weight:800;border:2px solid var(--line);margin-bottom:4px;color:var(--muted);background:#fff}
+.ms-stop.done button{background:#f4f8ef}
+.ms-stop.done button .dot{background:var(--green);border-color:#3d6b2f;color:#fff}
+.ms-stop.current button{border-color:var(--amber);box-shadow:0 0 0 2px #f6d6a8}
+.ms-stop.current button .dot{background:var(--amber);border-color:var(--amber-d);color:#fff}
+.ms-stop button .nm{display:block;font-family:var(--serif);font-weight:700;font-size:.95rem;color:var(--wood-d);line-height:1.2;overflow-wrap:anywhere}
+.ms-stop button .ct{display:block;font-size:.75rem;color:var(--muted);margin-top:3px}
+.ms-bridge{width:18px;height:3px;background:var(--line);flex:none;align-self:center}
+.ms-bridge.done{background:var(--green)}
+.ms-stop button[aria-pressed=true]{outline:3px solid #f0b469;outline-offset:1px}
+label.stack{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:var(--wood-d);flex:1 1 200px;min-width:0}
+label.stack input,label.stack select,label.stack textarea{font-weight:400;width:100%;color:var(--ink);font-size:16px}
+#wish-form .btn,.wish-actions .btn,.wish-actions select{min-height:44px}
+textarea.field{min-height:72px;resize:vertical;font:inherit}
+.song-title{font-family:var(--serif);font-size:1.15rem;margin:0;overflow-wrap:anywhere}
+.song-artist{margin:0;color:var(--muted)}
+.song-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.wish-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.song.learning{border-color:#e7c48a}
+.song.learned{border-color:#b7d3ab}
+@media (min-width:800px){
+  .journey{max-width:880px}
+  .ms-hit{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
+  .ms-node{grid-column:2;grid-row:1}
+  .ms-body{grid-column:3;grid-row:1}
+  .ms:nth-child(even) .ms-body{grid-column:1;text-align:right}
+  .ms:nth-child(even) .ms-meta{justify-content:flex-end}
+  .ms::before{left:calc(50% - 1.5px)}
+  .ms-detail{margin-left:calc(50% + 36px)}
+  .ms:nth-child(even) .ms-detail{margin-left:0;margin-right:calc(50% + 36px)}
+}
+@media (max-width:600px){
+  .timer{font-size:3.4rem}.met{margin-left:0}.big-chord{font-size:2.6rem}.ms-detail{margin-left:56px}
+  nav.tabs .wide{display:none}
+  nav.tabs .narrow{display:inline}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -142,10 +212,11 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
 
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" id="tab-trainer" data-tab="trainer" aria-selected="true">Chord Trainer</button>
-  <button role="tab" id="tab-drill" data-tab="drill" aria-selected="false">1-Minute Changes</button>
+  <button role="tab" id="tab-drill" data-tab="drill" aria-selected="false"><span class="wide">1-Minute Changes</span><span class="narrow">Changes</span></button>
   <button role="tab" id="tab-jam" data-tab="jam" aria-selected="false">Progression Jammer</button>
   <button role="tab" id="tab-progress" data-tab="progress" aria-selected="false">Progress</button>
-  <button role="tab" id="tab-resources" data-tab="resources" aria-selected="false">Resources &amp; Lesson Path</button>
+  <button role="tab" id="tab-wishlist" data-tab="wishlist" aria-selected="false">Wish List</button>
+  <button role="tab" id="tab-resources" data-tab="resources" aria-selected="false"><span class="wide">Resources &amp; Lesson Path</span><span class="narrow">Lessons</span></button>
 </nav>
 
 <main>
@@ -153,16 +224,17 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
   <section class="panel" id="panel-drill" role="tabpanel" aria-labelledby="tab-drill"></section>
   <section class="panel" id="panel-jam" role="tabpanel" aria-labelledby="tab-jam"></section>
   <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress"></section>
+  <section class="panel" id="panel-wishlist" role="tabpanel" aria-labelledby="tab-wishlist"></section>
   <section class="panel" id="panel-resources" role="tabpanel" aria-labelledby="tab-resources"></section>
 </main>
-<footer>Chord diagrams read left → right as low E, A, D, G, B, high e. Tap any string on a diagram to hear it. Your progress is saved in this browser.</footer>
+<footer>Chord diagrams read left → right as low E, A, D, G, B, high e. Tap any string on a diagram to hear it. Your progress and wish list are saved in this browser.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 /* ==========================================================================
    Beginner Guitar Trainer — single file, no external dependencies.
    Sections: DATA · STORE · SYNTH · METRONOME · DIAGRAMS · TRAINER · DRILL ·
-             JAMMER · PROGRESS · RESOURCES/LESSON PATH · APP WIRING
+             JAMMER · PROGRESS/MILESTONES · WISH LIST · RESOURCES/LESSON PATH · APP WIRING
    ========================================================================== */
 
 /* ---------------------------------------------------------------- DATA --- */
@@ -336,6 +408,39 @@ const LESSON_PATH_DATA = [
 
 /* --------------------------------------------------------------- STORE --- */
 const STORE_KEY = 'beginnerGuitarTrainer.v1';
+const WISH_STATUSES = ['wish', 'learning', 'learned'];
+const WISH_STATUS_LABEL = { wish: 'Wish List', learning: 'Learning', learned: 'Learned' };
+const WISH_BADGE = { wish: 'new', learning: 'learn', learned: 'master' };
+function cleanUrl(u) {
+  const s = String(u || '').trim();
+  return /^https?:\/\//i.test(s) ? s.slice(0, 500) : '';
+}
+function cleanWishlist(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  list.forEach((x, i) => {
+    if (!x || typeof x !== 'object') return;
+    const title = String(x.title || '').trim().slice(0, 120);
+    if (!title) return;
+    let id = String(x.id || '').trim().slice(0, 40);
+    if (!id || seen.has(id)) id = 'w' + Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 6);
+    seen.add(id);
+    const stageRaw = String(x.stage || '');
+    out.push({
+      id,
+      title,
+      artist: String(x.artist || '').trim().slice(0, 120),
+      notes: String(x.notes || '').trim().slice(0, 500),
+      url: cleanUrl(x.url),
+      stage: stageRaw === 'later' || /^[1-9]$/.test(stageRaw) ? stageRaw : '',
+      status: WISH_STATUSES.includes(x.status) ? x.status : 'wish',
+      created: Number.isFinite(+x.created) ? +x.created : Date.now(),
+      updated: Number.isFinite(+x.updated) ? +x.updated : Date.now()
+    });
+  });
+  return out;
+}
 const defaultState = () => ({
   xp: 0,
   streak: { count: 0, longest: 0, last: null },
@@ -344,6 +449,8 @@ const defaultState = () => ({
   drills: { best: {}, history: [], total: 0 },
   jam: { loops: 0, sessions: 0 },
   lessons: { done: {}, xpAwarded: {} },
+  // Songs the learner wants long-term. An array so older saves (no key) keep [].
+  wishlist: [],
   settings: { metBpm: 80, jamBpm: 80, pattern: 'folk', jamClick: true, drillPair: ['G', 'C'], prog: ['G', 'C', 'D'], progId: 'I-IV-V' }
 });
 let memoryStore = null;
@@ -359,6 +466,8 @@ function loadState() {
     }
     if (!Array.isArray(out.settings.prog) || !out.settings.prog.every(c => CHORDS[c])) out.settings.prog = d.settings.prog;
     if (!Array.isArray(out.settings.drillPair) || !out.settings.drillPair.every(c => CHORDS[c])) out.settings.drillPair = d.settings.drillPair;
+    // Never let a bad wishlist value disturb the rest of the saved progress.
+    out.wishlist = cleanWishlist(s && s.wishlist);
     return out;
   } catch (e) { return memoryStore || d; }
 }
@@ -824,7 +933,7 @@ function renderJam() {
 }
 
 /* ------------------------------------------------------------ PROGRESS --- */
-const UI = { resetAsk: false, cat: 'All' };
+const UI = { resetAsk: false, cat: 'All', msOpen: null, msHighlight: null, wishFilter: 'all', wishEdit: null, wishRemove: null };
 function lessonStages() {
   const d = Array.isArray(LESSON_PATH_DATA) ? LESSON_PATH_DATA : [];
   if (d.length && !Array.isArray(d[0].steps)) {                       // flat form: group by `stage`
@@ -843,11 +952,132 @@ function lessonCounts() {
   lessonStages().forEach(s => s.steps.forEach(st => { total++; if (state.lessons.done[st.id]) done++; }));
   return { total, done };
 }
+/* Milestones group the lesson-path steps. Keep step ids in sync with
+   LESSON_PATH_DATA; any step that isn't listed still appears, grouped by stage. */
+const MILESTONES = [
+  { id: 'm-ready', title: 'Ready to Play', blurb: 'In tune, comfortable, and able to read a chord diagram.', stepIds: ['s1-setup'] },
+  { id: 'm-dae', title: 'D, A & E', blurb: 'Your first three open chords, each string ringing.', stepIds: ['s1-d', 's1-a', 's1-e'] },
+  { id: 'm-changes', title: 'Clean Changes', blurb: 'Anchor fingers, and about 30 clean D ↔ A changes a minute.', stepIds: ['s1-anchor-da', 's1-omc-da'] },
+  { id: 'm-songs1', title: 'First Songs', blurb: 'Real two-chord songs with steady down-strums.', stepIds: ['s1-songs', 's1-check'] },
+  { id: 'm-minors', title: 'Minor Chords', blurb: 'Em, Am, and Dm join the set.', stepIds: ['s2-ade-anchors', 's2-em-am', 's2-dm'] },
+  { id: 'm-rhythm', title: 'Steady Rhythm', blurb: 'Up-strums, a metronome, and the common strum pattern.', stepIds: ['s2-upstrum', 's2-pattern'] },
+  { id: 'm-three', title: 'Three-Chord Songs', blurb: 'Loop A – D – E in time, without stopping between chords.', stepIds: ['s2-omc', 's2-145-a', 's2-check'] },
+  { id: 'm-eight', title: 'All Eight Chords', blurb: 'C and G complete the open-chord set.', stepIds: ['s3-c', 's3-g'] },
+  { id: 'm-nostop', title: 'Changes Without Stops', blurb: 'Keep the strum going through the tricky pairs.', stepIds: ['s3-no-stops', 's3-omc'] },
+  { id: 'm-pop', title: 'Pop & Folk Loops', blurb: 'I–IV–V and the four-chord pop progression, in time.', stepIds: ['s3-145-gd', 's3-1564', 's3-check'] },
+  { id: 'm-sevenths', title: 'Sevenths & Numbers', blurb: 'Recap the eight chords and add the easy dominant 7ths.', stepIds: ['s4-recap', 's4-sevenths'] },
+  { id: 'm-251', title: 'The ii–V–I', blurb: 'Am – D – G and Dm – G – C, counted in bars.', stepIds: ['s4-251'] },
+  { id: 'm-blues', title: '12-Bar Blues', blurb: 'A full blues chorus. This is the end of the Grade 1 path.', stepIds: ['s4-blues-a', 's4-blues-e', 's4-omc', 's4-check'] }
+];
+function milestoneView() {
+  const stages = lessonStages();
+  const stepById = new Map();
+  const order = [];
+  stages.forEach(s => s.steps.forEach(st => { stepById.set(st.id, { step: st, stage: s }); order.push(st.id); }));
+  const claimed = new Set();
+  const listed = new Set();
+  MILESTONES.forEach(m => m.stepIds.forEach(id => listed.add(id)));
+  const specs = MILESTONES.map(m => ({ id: m.id, title: m.title, blurb: m.blurb, stepIds: m.stepIds.slice() }));
+  stages.forEach(s => {
+    const extra = s.steps.map(st => st.id).filter(id => !listed.has(id));
+    if (extra.length) specs.push({ id: 'm-stage-' + s.stage, title: s.title, blurb: s.goal || 'More steps in this stage.', stepIds: extra });
+  });
+  const items = [];
+  specs.forEach(m => {
+    const steps = [];
+    m.stepIds.forEach(id => {
+      if (claimed.has(id) || !stepById.has(id)) return;
+      claimed.add(id);
+      steps.push(stepById.get(id));
+    });
+    if (!steps.length) return;
+    const done = steps.filter(x => state.lessons.done[x.step.id]).length;
+    const stageNums = Array.from(new Set(steps.map(x => x.stage.stage)));
+    items.push({
+      id: m.id, title: m.title, blurb: m.blurb, steps, done, total: steps.length,
+      stageLabel: stageNums.length === 1 ? ('Stage ' + stageNums[0]) : ('Stages ' + stageNums.join('–'))
+    });
+  });
+  items.sort((a, b) => order.indexOf(a.steps[0].step.id) - order.indexOf(b.steps[0].step.id));
+  const here = items.find(m => m.done < m.total) || null;
+  items.forEach(m => {
+    if (m.total && m.done === m.total) { m.status = 'done'; m.badge = 'Complete'; }
+    else if (here && m.id === here.id) { m.status = 'current'; m.badge = m.done > 0 ? 'In progress' : 'You are here'; }
+    else if (m.done > 0) { m.status = 'current'; m.badge = 'In progress'; }
+    else { m.status = 'upcoming'; m.badge = 'Ahead'; }
+  });
+  return { items, here, doneMs: items.filter(m => m.status === 'done').length };
+}
+function renderMilestoneMap() {
+  const view = milestoneView();
+  const items = view.items, here = view.here, doneMs = view.doneMs;
+  if (!items.length) return '';
+  const pct = Math.round(doneMs / items.length * 100);
+  let h = '<div class="card" id="milestone-map"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">Milestone map</h3>';
+  if (here) h += '<button type="button" class="btn sm ghost" data-action="ms-current">Jump to where I am</button>';
+  h += '</div><p class="sub" style="margin:6px 0 8px">A path through the beginner milestones. Checking off a lesson step fills the matching milestone in.</p>';
+  h += '<div class="row" style="justify-content:space-between"><b>' + doneMs + ' of ' + items.length + ' milestones</b><span class="lab">' + pct + '%</span></div>';
+  h += '<div class="bar" style="margin:6px 0 8px"><i style="width:' + pct + '%"></i></div>';
+  if (!here) h += '<div class="banner" style="margin-bottom:8px">Every milestone is complete. The Grade 1 path is yours.</div>';
+  else h += '<p class="sub" style="margin:0 0 8px">You are here: <b>' + esc(here.title) + '</b> · ' + here.done + '/' + here.total + ' steps</p>';
+  h += '<div class="ms-legend"><span><i class="swatch done"></i> Complete</span><span><i class="swatch current"></i> In progress</span><span><i class="swatch"></i> Ahead</span></div>';
+  h += '<ol class="journey">';
+  items.forEach((m, i) => {
+    const open = UI.msOpen === m.id;
+    const icon = m.status === 'done' ? '✓' : String(i + 1);
+    const badgeCls = m.status === 'done' ? 'master' : m.status === 'current' ? 'learn' : '';
+    h += '<li class="ms ' + m.status + (open ? ' open' : '') + '" id="ms-' + esc(m.id) + '"><div class="ms-track"><button type="button" class="ms-hit" data-action="ms-open" data-id="' + esc(m.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '"' + (here && m.id === here.id ? ' aria-current="step"' : '') + ' aria-label="' + esc(m.title + ', ' + m.badge + ', ' + m.done + ' of ' + m.total + ' steps') + '">';
+    h += '<span class="ms-node" aria-hidden="true">' + icon + '</span><span class="ms-body"><span class="ms-kicker">Milestone ' + (i + 1) + ' · ' + esc(m.stageLabel) + '</span><span class="ms-name">' + esc(m.title) + '</span><span class="ms-meta"><span class="badge ' + badgeCls + '">' + esc(m.badge) + '</span><span>' + m.done + '/' + m.total + ' steps</span></span><span class="ms-blurb">' + esc(m.blurb) + '</span></span></button></div>';
+    if (open) {
+      h += '<div class="ms-detail" id="ms-detail-' + esc(m.id) + '" role="region" aria-label="' + esc('Steps in ' + m.title) + '"><p class="sub" style="margin:0 0 4px">' + m.done + ' of ' + m.total + ' steps checked off. Tick them here or in the lesson path.</p>';
+      m.steps.forEach(x => {
+        const done = !!state.lessons.done[x.step.id];
+        h += '<div class="step' + (done ? ' done' : '') + '"><input type="checkbox" id="mschk-' + esc(x.step.id) + '" data-lesson="' + esc(x.step.id) + '"' + (done ? ' checked' : '') + ' aria-label="' + esc(x.step.title) + '"><div style="flex:1"><label for="mschk-' + esc(x.step.id) + '" class="st">' + esc(x.step.title) + '</label>' + (x.step.estMinutes ? ' <span class="badge">' + esc(x.step.estMinutes) + ' min</span>' : '') + '</div></div>';
+      });
+      h += '<div class="row" style="margin-top:8px"><button type="button" class="btn sm wood" data-action="ms-jump" data-id="' + esc(m.id) + '">Show in lesson path</button></div></div>';
+    }
+    h += '</li>';
+  });
+  return h + '</ol></div>';
+}
+function renderMilestoneStrip() {
+  const view = milestoneView();
+  const items = view.items, here = view.here;
+  if (!items.length) return '';
+  let h = '<div class="card ms-strip-wrap"><div class="row" style="justify-content:space-between;gap:8px"><b>Milestone path</b><button type="button" class="btn sm ghost" data-action="open-tab" data-tab-target="progress">Open full map</button></div>';
+  h += '<p class="sub" style="margin:4px 0 6px">Tap a milestone to jump to its steps. Checking a step updates this path.</p><div class="ms-strip" role="list" aria-label="Milestone path">';
+  items.forEach((m, i) => {
+    if (i) h += '<div class="ms-bridge' + (items[i - 1].status === 'done' ? ' done' : '') + '" aria-hidden="true"></div>';
+    const icon = m.status === 'done' ? '✓' : String(i + 1);
+    h += '<div class="ms-stop ' + m.status + '" role="listitem" data-ms="' + esc(m.id) + '"><button type="button" data-action="ms-open" data-id="' + esc(m.id) + '" aria-pressed="' + (UI.msHighlight === m.id) + '"' + (here && m.id === here.id ? ' aria-current="step"' : '') + ' aria-label="' + esc(m.title + ', ' + m.badge + ', ' + m.done + ' of ' + m.total + ' steps') + '"><span class="dot" aria-hidden="true">' + icon + '</span><span class="nm">' + esc(m.title) + '</span><span class="ct">' + esc(m.badge) + ' · ' + m.done + '/' + m.total + '</span></button></div>';
+  });
+  return h + '</div></div>';
+}
+function revealCurrentInStrip() {
+  const strip = document.querySelector('.ms-strip');
+  const cur = strip && (strip.querySelector('.ms-stop.current') || strip.querySelector('.ms-stop'));
+  if (!strip || !cur) return;
+  const left = cur.offsetLeft - Math.max(0, (strip.clientWidth - cur.clientWidth) / 2);
+  strip.scrollLeft = Math.max(0, left);
+}
+function scrollToMilestone(id) {
+  const item = milestoneView().items.find(m => m.id === id);
+  const stepId = item && item.steps[0] && item.steps[0].step.id;
+  const el = (stepId && document.getElementById('step-' + stepId)) || document.getElementById('ms-strip-anchor');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function withScroll(fn) {
+  const y = window.scrollY;
+  fn();
+  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}
 function renderProgress() {
   const li = levelInfo(state.xp), lc = lessonCounts(), mastered = CHORD_ORDER.filter(n => cardStatus(n) === 'master').length;
   const reviewed = CHORD_ORDER.filter(n => cardStatus(n) !== 'new').length;
   const sc = (big, lab, extra) => '<div class="card" style="margin:0"><div class="big-num">' + big + '</div><div class="lab">' + lab + '</div>' + (extra || '') + '</div>';
-  let h = '<h2>Your Progress</h2><p class="sub">Everything here is saved in this browser.</p><div class="grid statgrid" style="margin-bottom:14px">';
+  let h = '<h2>Your Progress</h2><p class="sub">Milestones follow the lesson path. Everything here is saved in this browser.</p>';
+  h += renderMilestoneMap();
+  h += '<div class="grid statgrid" style="margin-bottom:14px">';
   h += sc('🔥 ' + currentStreak(), 'Daily streak', '<div class="sub" style="margin:2px 0 0;font-size:.78rem">Longest: ' + state.streak.longest + ' day' + (state.streak.longest === 1 ? '' : 's') + '</div>');
   h += sc('Lv ' + li.level, 'Level', '<div class="bar" style="margin-top:6px"><i style="width:' + Math.round(li.into / li.need * 100) + '%"></i></div><div class="sub" style="margin:2px 0 0;font-size:.78rem">' + state.xp + ' XP · ' + (li.need - li.into) + ' to next level</div>');
   h += sc(state.reviews.total, 'Chord reviews', '<div class="sub" style="margin:2px 0 0;font-size:.78rem">' + reviewed + '/8 chords started</div>');
@@ -855,6 +1085,7 @@ function renderProgress() {
   h += sc(state.drills.total, '1-min drills done');
   h += sc(state.jam.loops, 'Jam loops played');
   h += sc(lc.done + '/' + lc.total, 'Lesson steps done');
+  h += sc(state.wishlist.length, 'Wish list songs', '<button type="button" class="btn sm ghost" data-action="open-tab" data-tab-target="wishlist" style="margin-top:8px">View songs</button>');
   h += '</div>';
   h += '<div class="card"><h3>Chord mastery</h3>' + CHORD_ORDER.map(n => {
     const c = state.cards[n];
@@ -862,16 +1093,20 @@ function renderProgress() {
   }).join('') + '</div>';
   const keys = Object.keys(state.drills.best).sort();
   h += '<div class="card"><h3>1-minute drill personal bests</h3>' + (keys.length ? '<table><tr><th>Chord pair</th><th>Best changes / min</th></tr>' + keys.map(k => '<tr><td>' + esc(pairLabel(k)) + '</td><td><b>' + state.drills.best[k] + '</b></td></tr>').join('') + '</table>' : '<p class="sub" style="margin:0">No personal bests yet — try the 1-Minute Changes tab.</p>') + '</div>';
-  h += '<div class="card"><h3>Reset progress</h3><p class="sub" style="margin-top:0">Clears your streak, XP, chord schedule, drill bests, and lesson checkmarks on this device. This cannot be undone.</p>';
+  h += '<div class="card"><h3>Reset progress</h3><p class="sub" style="margin-top:0">Clears your streak, XP, chord schedule, drill bests, and lesson checkmarks on this device. Wish list songs stay. This cannot be undone.</p>';
   h += UI.resetAsk ? '<div class="row"><b style="color:var(--red)">Really erase everything?</b><button class="btn danger" data-action="reset-confirm">Yes, reset all progress</button><button class="btn ghost" data-action="reset-cancel">Keep my progress</button></div>' : '<button class="btn ghost" data-action="reset-ask">Reset progress…</button>';
   $('#panel-progress').innerHTML = h + '</div>';
 }
 function resetAll() {
+  const keptSongs = cleanWishlist(state.wishlist);
   Metro.stop(); Jam.stop();
   if (Drill.running) { clearInterval(Drill.iv); Drill.running = false; }
-  state = defaultState(); Drill.last = null; Drill.count = 0; T.init = false; UI.resetAsk = false; UI.cat = 'All';
+  state = defaultState();
+  state.wishlist = keptSongs;
+  Drill.last = null; Drill.count = 0; T.init = false; UI.resetAsk = false; UI.cat = 'All';
+  UI.msOpen = null; UI.msHighlight = null; UI.wishEdit = null; UI.wishRemove = null;
   try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
-  memoryStore = null; save(); renderStats(); Metro.ui(); showTab(activeTab); toast('Progress reset');
+  memoryStore = null; save(); renderStats(); Metro.ui(); showTab(activeTab); toast('Progress reset. Wish list kept.');
 }
 
 /* ----------------------------------------------- RESOURCES & LESSON PATH --- */
@@ -884,13 +1119,20 @@ function renderResources() {
   let h = '<div class="row" style="justify-content:space-between"><h2>Lesson Path</h2><button class="btn sm ghost" data-action="jump-resources">Curated resources ↓</button></div><p class="sub">Work through the steps in order and check them off. Completing a step the first time earns 15 XP.</p>';
   if (anyPh) h += '<div class="banner"><b>Placeholder content.</b> Items marked “Placeholder” are slots waiting for Chef’s verified links and pedagogy notes. Replace <code>RESOURCES_DATA</code> and <code>LESSON_PATH_DATA</code> in the page source to fill them in.</div>';
   h += '<div class="card"><div class="row" style="justify-content:space-between"><b>' + lc.done + ' of ' + lc.total + ' steps complete</b><span class="lab">' + (lc.total ? Math.round(lc.done / lc.total * 100) : 0) + '%</span></div><div class="bar" style="margin-top:6px"><i style="width:' + (lc.total ? lc.done / lc.total * 100 : 0) + '%"></i></div></div>';
+  const msView = milestoneView();
+  const highlightIds = new Set();
+  if (UI.msHighlight) {
+    const hm = msView.items.find(m => m.id === UI.msHighlight);
+    if (hm) hm.steps.forEach(s => highlightIds.add(s.step.id));
+  }
+  h += '<div id="ms-strip-anchor"></div>' + renderMilestoneStrip();
   stages.forEach(s => {
     const sd = s.steps.filter(x => state.lessons.done[x.id]).length;
-    h += '<div class="card stage"><h3>Stage ' + esc(s.stage) + ': ' + esc(s.title) + ' <span>· ' + sd + '/' + s.steps.length + '</span></h3>' + (s.goal ? '<p class="sub" style="margin:0 0 4px">' + esc(s.goal) + '</p>' : '');
+    h += '<div class="card stage" id="stage-block-' + esc(s.stage) + '"><h3>Stage ' + esc(s.stage) + ': ' + esc(s.title) + ' <span class="badge">' + sd + '/' + s.steps.length + '</span></h3>' + (s.goal ? '<p class="sub" style="margin:0 0 4px">' + esc(s.goal) + '</p>' : '');
     s.steps.forEach(x => {
       const done = !!state.lessons.done[x.id];
       const links = (x.resourceIds || []).map(id => byId[id]).filter(Boolean);
-      h += '<div class="step' + (done ? ' done' : '') + '"><input type="checkbox" id="chk-' + esc(x.id) + '" data-lesson="' + esc(x.id) + '"' + (done ? ' checked' : '') + '><div style="flex:1"><label for="chk-' + esc(x.id) + '" class="st">' + esc(x.title) + '</label>' + (x.placeholder ? ' <span class="badge ph">Placeholder</span>' : '') + (x.estMinutes ? ' <span class="badge">' + esc(x.estMinutes) + ' min</span>' : '') +
+      h += '<div class="step' + (done ? ' done' : '') + (highlightIds.has(x.id) ? ' spotlight' : '') + '" id="step-' + esc(x.id) + '"><input type="checkbox" id="chk-' + esc(x.id) + '" data-lesson="' + esc(x.id) + '"' + (done ? ' checked' : '') + '><div style="flex:1"><label for="chk-' + esc(x.id) + '" class="st">' + esc(x.title) + '</label>' + (x.placeholder ? ' <span class="badge ph">Placeholder</span>' : '') + (x.estMinutes ? ' <span class="badge">' + esc(x.estMinutes) + ' min</span>' : '') +
         (x.summary ? '<div class="sub" style="margin:2px 0 0">' + esc(x.summary) + '</div>' : '') + (x.pedagogyNote ? '<div class="note"><b>Why:</b> ' + esc(x.pedagogyNote) + '</div>' : '') +
         '<div class="row" style="margin-top:6px;gap:6px">' + (['trainer', 'drill', 'jam'].includes(x.appTab) ? '<button class="btn sm wood" data-action="open-tab" data-tab-target="' + x.appTab + '">Open in app →</button>' : '') +
         links.map(r => '<button class="btn sm ghost" data-action="goto-res" data-id="' + esc(r.id) + '">📚 ' + esc(r.title) + '</button>').join('') + '</div></div></div>';
@@ -913,10 +1155,134 @@ function renderResources() {
       (url ? '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open ↗</a>' : '<span class="sub" style="margin:0;font-size:.8rem">Link coming soon</span>') + '</div></div>';
   }).join('') : '<p class="sub">No resources in this category yet.</p>') + '</div>';
   $('#panel-resources').innerHTML = h;
+  revealCurrentInStrip();
+}
+
+/* ------------------------------------------------------------- WISH LIST --- */
+function wishStageChoices() {
+  const opts = [{ id: '', label: 'No target yet' }];
+  lessonStages().forEach(s => opts.push({ id: String(s.stage), label: 'Stage ' + s.stage + ' · ' + s.title }));
+  opts.push({ id: 'later', label: 'Beyond this path' });
+  return opts;
+}
+function wishStageLabel(id) {
+  if (!id) return '';
+  if (id === 'later') return 'Beyond this path';
+  const stage = lessonStages().find(s => String(s.stage) === String(id));
+  return stage ? ('Stage ' + stage.stage) : ('Stage ' + id);
+}
+function wishStageTitle(id) {
+  const hit = wishStageChoices().find(o => o.id === String(id || ''));
+  return hit && hit.id ? hit.label : '';
+}
+function wishEditing() {
+  if (!UI.wishEdit) return null;
+  const song = state.wishlist.find(s => s.id === UI.wishEdit);
+  if (!song) UI.wishEdit = null;
+  return song || null;
+}
+function wishOption(value, current, label) {
+  return '<option value="' + esc(value) + '"' + (String(current) === String(value) ? ' selected' : '') + '>' + esc(label) + '</option>';
+}
+function renderWishlist() {
+  if (!Array.isArray(state.wishlist)) state.wishlist = [];
+  const editing = wishEditing();
+  const counts = { all: state.wishlist.length, wish: 0, learning: 0, learned: 0 };
+  state.wishlist.forEach(s => { if (counts[s.status] != null) counts[s.status]++; });
+  const filters = [['all', 'All'], ['wish', 'Wish List'], ['learning', 'Learning'], ['learned', 'Learned']];
+  let h = '<h2>Wish List</h2><p class="sub">Songs you want to play someday — or ones you’re already chipping away at. They stay in this browser, alongside your practice progress.</p>';
+  h += '<div class="row" style="margin-bottom:12px" role="group" aria-label="Filter songs by status">';
+  filters.forEach(([id, label]) => {
+    h += '<button type="button" class="pill" data-action="wish-filter" data-filter="' + id + '" aria-pressed="' + (UI.wishFilter === id) + '">' + label + ' <span style="font-weight:500">' + counts[id] + '</span></button>';
+  });
+  h += '</div>';
+  h += '<div class="card" id="wish-form"><h3 style="margin-bottom:8px">' + (editing ? 'Edit song' : 'Add a song') + '</h3><div class="row">';
+  h += '<label class="stack">Title<input class="field" id="wish-title" maxlength="120" autocomplete="off" required value="' + esc(editing ? editing.title : '') + '" placeholder="e.g. Riptide"></label>';
+  h += '<label class="stack">Artist<input class="field" id="wish-artist" maxlength="120" autocomplete="off" value="' + esc(editing ? editing.artist : '') + '" placeholder="e.g. Vance Joy"></label></div><div class="row" style="margin-top:8px">';
+  h += '<label class="stack"><span class="lbl">Notes <span style="font-weight:500;color:var(--muted)">(optional)</span></span><textarea class="field" id="wish-notes" maxlength="500" placeholder="Why this one, which part to learn first…">' + esc(editing ? editing.notes : '') + '</textarea></label></div><div class="row" style="margin-top:8px">';
+  h += '<label class="stack"><span class="lbl">Reference link <span style="font-weight:500;color:var(--muted)">(optional)</span></span><input class="field" id="wish-url" maxlength="500" inputmode="url" autocomplete="off" placeholder="https://… tab or video" value="' + esc(editing ? editing.url : '') + '"></label>';
+  h += '<label class="stack"><span class="lbl">Target stage <span style="font-weight:500;color:var(--muted)">(optional)</span></span><select class="field" id="wish-stage">' + wishStageChoices().map(o => wishOption(o.id, editing ? editing.stage : '', o.label)).join('') + '</select></label>';
+  h += '<label class="stack">Status<select class="field" id="wish-status">' + WISH_STATUSES.map(s => wishOption(s, editing ? editing.status : 'wish', WISH_STATUS_LABEL[s])).join('') + '</select></label></div>';
+  h += '<div class="row" style="margin-top:12px"><button type="button" class="btn" data-action="wish-save">' + (editing ? 'Save changes' : 'Add to wish list') + '</button>';
+  if (editing) h += '<button type="button" class="btn ghost" data-action="wish-cancel">Cancel</button>';
+  h += '</div></div>';
+  const order = { learning: 0, wish: 1, learned: 2 };
+  let songs = state.wishlist.filter(s => UI.wishFilter === 'all' || s.status === UI.wishFilter);
+  songs = songs.slice().sort((a, b) => (order[a.status] - order[b.status]) || (b.created - a.created));
+  if (!state.wishlist.length) {
+    h += '<div class="card"><h3>No songs yet</h3><p class="sub" style="margin:0">Add a campfire tune, a chorus you love, or a song that’s still a few stages away. It will be here next time you open the page.</p></div>';
+  } else if (!songs.length) {
+    h += '<div class="card"><p class="sub" style="margin:0">Nothing under ' + esc(WISH_STATUS_LABEL[UI.wishFilter] || 'this filter') + ' yet.</p></div>';
+  } else {
+    let lastGroup = null;
+    const showGroups = UI.wishFilter === 'all' && new Set(songs.map(s => s.status)).size > 1;
+    songs.forEach(s => {
+      if (showGroups && s.status !== lastGroup) {
+        lastGroup = s.status;
+        h += '<h3 style="margin:16px 0 8px">' + esc(WISH_STATUS_LABEL[s.status]) + '</h3>';
+      }
+      const stage = wishStageLabel(s.stage);
+      const stageTitle = wishStageTitle(s.stage);
+      h += '<div class="card song ' + esc(s.status) + '" id="song-' + esc(s.id) + '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h3 class="song-title">' + esc(s.title) + '</h3><p class="song-artist">' + esc(s.artist || 'Artist not set') + '</p></div>';
+      h += '<span class="badge ' + WISH_BADGE[s.status] + '">' + esc(WISH_STATUS_LABEL[s.status]) + '</span></div>';
+      if (stage) h += '<div style="margin-top:6px"><span class="badge"' + (stageTitle ? ' title="' + esc(stageTitle) + '"' : '') + '>' + esc(stage) + '</span></div>';
+      if (s.notes) h += '<p class="song-notes">' + esc(s.notes) + '</p>';
+      h += '<div class="wish-actions" style="margin-top:10px"><label class="stack" style="flex:0 1 180px">Status<select class="field" data-wish-id="' + esc(s.id) + '" aria-label="' + esc('Status for ' + s.title) + '">' + WISH_STATUSES.map(st => wishOption(st, s.status, WISH_STATUS_LABEL[st])).join('') + '</select></label>';
+      if (s.url) h += '<a class="btn sm" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open reference ↗</a>';
+      h += '<button type="button" class="btn sm ghost" data-action="wish-edit" data-id="' + esc(s.id) + '">Edit</button>';
+      if (UI.wishRemove === s.id) {
+        h += '<button type="button" class="btn sm danger" data-action="wish-remove-confirm" data-id="' + esc(s.id) + '">Yes, remove</button><button type="button" class="btn sm ghost" data-action="wish-remove-cancel">Keep</button>';
+      } else h += '<button type="button" class="btn sm ghost" data-action="wish-remove-ask" data-id="' + esc(s.id) + '">Remove</button>';
+      h += '</div></div>';
+    });
+  }
+  $('#panel-wishlist').innerHTML = h;
+}
+function readWishForm() {
+  const titleEl = $('#wish-title'), artistEl = $('#wish-artist');
+  if (!titleEl) return null;
+  const title = titleEl.value.trim().slice(0, 120);
+  const artist = artistEl.value.trim().slice(0, 120);
+  const notes = ($('#wish-notes').value || '').trim().slice(0, 500);
+  const urlRaw = ($('#wish-url').value || '').trim();
+  const stage = $('#wish-stage').value;
+  const status = $('#wish-status').value;
+  if (!title) { toast('Add a song title'); titleEl.focus(); return null; }
+  if (!artist) { toast('Add the artist'); artistEl.focus(); return null; }
+  if (urlRaw && !/^https?:\/\//i.test(urlRaw)) { toast('Reference link should start with https://'); $('#wish-url').focus(); return null; }
+  const stageOk = wishStageChoices().some(o => o.id === stage);
+  return { title, artist, notes, url: cleanUrl(urlRaw), stage: stageOk ? stage : '', status: WISH_STATUSES.includes(status) ? status : 'wish' };
+}
+function wishSave() {
+  const data = readWishForm();
+  if (!data) return;
+  const editing = wishEditing();
+  if (editing) {
+    Object.assign(editing, data, { updated: Date.now() });
+    toast('Song updated');
+  } else {
+    state.wishlist.unshift(Object.assign({
+      id: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      created: Date.now(),
+      updated: Date.now()
+    }, data));
+    toast('Added to your wish list');
+  }
+  UI.wishEdit = null;
+  save();
+  renderWishlist();
+}
+function wishRemove(id) {
+  state.wishlist = state.wishlist.filter(s => s.id !== id);
+  if (UI.wishEdit === id) UI.wishEdit = null;
+  UI.wishRemove = null;
+  save();
+  renderWishlist();
+  toast('Song removed');
 }
 
 /* ------------------------------------------------------------ APP WIRING --- */
-const TABS = { trainer: renderTrainer, drill: renderDrill, jam: renderJam, progress: renderProgress, resources: renderResources };
+const TABS = { trainer: renderTrainer, drill: renderDrill, jam: renderJam, progress: renderProgress, wishlist: renderWishlist, resources: renderResources };
 let activeTab = 'trainer';
 function showTab(id) {
   if (!TABS[id]) return;
@@ -926,6 +1292,17 @@ function showTab(id) {
   $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
   $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
   TABS[id]();
+  const tabBtn = document.getElementById('tab-' + id);
+  const nav = tabBtn && tabBtn.parentElement;
+  if (tabBtn && nav && nav.scrollWidth > nav.clientWidth + 4) {
+    const tabs = Array.from(nav.children);
+    const i = tabs.indexOf(tabBtn);
+    const max = nav.scrollWidth - nav.clientWidth;
+    let left = tabBtn.offsetLeft - (nav.clientWidth - tabBtn.offsetWidth) / 2;
+    if (i <= 0) left = 0;
+    else if (i === tabs.length - 1) left = max;
+    nav.scrollTo({ left: Math.max(0, Math.min(max, left)), behavior: 'smooth' });
+  }
 }
 document.addEventListener('click', e => {
   const hit = e.target.closest && e.target.closest('.chord-svg .hit');
@@ -959,6 +1336,52 @@ document.addEventListener('click', e => {
     case 'reset-ask': UI.resetAsk = true; renderProgress(); break;
     case 'reset-cancel': UI.resetAsk = false; renderProgress(); break;
     case 'reset-confirm': resetAll(); break;
+    case 'ms-open':
+      if (activeTab === 'resources') {
+        UI.msHighlight = UI.msHighlight === d.id ? null : d.id;
+        withScroll(renderResources);
+        if (UI.msHighlight) requestAnimationFrame(() => scrollToMilestone(UI.msHighlight));
+      } else {
+        const opening = UI.msOpen !== d.id;
+        UI.msOpen = opening ? d.id : null;
+        withScroll(renderProgress);
+        if (opening) {
+          const det = document.getElementById('ms-detail-' + d.id);
+          if (det) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+      break;
+    case 'ms-jump':
+      UI.msHighlight = d.id;
+      showTab('resources');
+      requestAnimationFrame(() => scrollToMilestone(d.id));
+      break;
+    case 'ms-current': {
+      const view = milestoneView();
+      const target = view.here || view.items[view.items.length - 1];
+      if (!target) break;
+      UI.msOpen = target.id;
+      if (activeTab !== 'progress') showTab('progress');
+      else renderProgress();
+      requestAnimationFrame(() => {
+        const node = document.getElementById('ms-' + target.id);
+        if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      break;
+    }
+    case 'wish-filter':
+      if (['all', 'wish', 'learning', 'learned'].includes(d.filter)) UI.wishFilter = d.filter;
+      renderWishlist();
+      break;
+    case 'wish-save': wishSave(); break;
+    case 'wish-cancel': UI.wishEdit = null; renderWishlist(); break;
+    case 'wish-edit':
+      UI.wishEdit = d.id; UI.wishRemove = null; renderWishlist();
+      { const form = document.getElementById('wish-form'); if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' }); const field = document.getElementById('wish-title'); if (field) field.focus({ preventScroll: true }); }
+      break;
+    case 'wish-remove-ask': UI.wishRemove = d.id; renderWishlist(); break;
+    case 'wish-remove-cancel': UI.wishRemove = null; renderWishlist(); break;
+    case 'wish-remove-confirm': wishRemove(d.id); break;
   }
 });
 document.addEventListener('input', e => {
@@ -975,11 +1398,20 @@ document.addEventListener('change', e => {
     const lid = t.dataset.lesson;
     if (t.checked) { state.lessons.done[lid] = true; const first = !state.lessons.xpAwarded[lid]; state.lessons.xpAwarded[lid] = true; save(); if (first) addXP(15, 'lesson step complete'); else renderStats(); }
     else { delete state.lessons.done[lid]; save(); }
-    renderResources();
-    const again = document.getElementById('chk-' + lid); if (again) again.focus({ preventScroll: true });
+    if (activeTab === 'progress') withScroll(renderProgress);
+    else if (activeTab === 'resources') withScroll(renderResources);
+    const again = document.getElementById((activeTab === 'progress' ? 'mschk-' : 'chk-') + lid);
+    if (again) again.focus({ preventScroll: true });
+  } else if (t.dataset && t.dataset.wishId) {
+    const song = state.wishlist.find(s => s.id === t.dataset.wishId);
+    if (song && WISH_STATUSES.includes(t.value) && song.status !== t.value) {
+      song.status = t.value; song.updated = Date.now(); save(); renderWishlist();
+      toast(song.title + ' → ' + WISH_STATUS_LABEL[song.status]);
+    }
   }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && activeTab === 'wishlist' && e.target.closest && e.target.closest('#wish-form') && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); wishSave(); }
   if ((e.code === 'Space' || e.key === ' ') && activeTab === 'drill' && Drill.running) { e.preventDefault(); if (!e.repeat) drillTap(); }
   if (e.target.closest && e.target.closest('nav.tabs') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const tabs = $$('nav.tabs button'), i = tabs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
